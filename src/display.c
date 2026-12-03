@@ -85,8 +85,11 @@ static void load_art(void) {
         unsigned slot=album->slot;
         unsigned tile=COVER_TILE+slot*ICON_TILES;
         copy_art(tiles+16*tile,art->icon,16*ICON_TILES);
-        copy_art(bg_palette+16*(COVER_PAL+slot),art->icon_palette,16);
-        copy_art(obj_palette+16*slot,art->hero_palette,16);
+        for(unsigned variant=0;variant<2;variant++) {
+            unsigned bank=2*slot+variant;
+            copy_art(bg_palette+16*(COVER_PAL+bank),art->icon_palette[variant],16);
+            copy_art(obj_palette+16*bank,art->hero_palette[variant],16);
+        }
         for(unsigned f=0;f<2;f++)
             copy_art(obj_tiles+(slot*2+f)*1024,art->poses[f],1024);
     }
@@ -108,12 +111,12 @@ void cover_frame(void) {
     enum { rest_frames=120, alternate_frames=48 };
     unsigned pose=t%(rest_frames+alternate_frames)>=rest_frames;
     objects[1]=0xc000|(stage_x&511);
-    objects[2]=(slot<<12)|(slot*128+pose*64);
+    objects[2]=((2*slot+player.shiny)<<12)|(slot*128+pose*64);
     objects[0]=(stage_y+hover[(t/24)%4])&255;
 }
 static void album_icon(int x,int y,const Album *album) {
     int tile=COVER_TILE+album->slot*ICON_TILES;
-    int pal=COVER_PAL+album->slot;
+    int pal=COVER_PAL+2*album->slot+player.shiny;
     for(int j=0;j<3;j++) for(int i=0;i<3;i++) put(x+i,y+j,tile+3*j+i,pal);
 }
 static void song_text(int x,int y,int width,int pal) {

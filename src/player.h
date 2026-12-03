@@ -15,7 +15,7 @@ typedef struct {
 } Track;
 /* 4bpp tile sheets are packed by tools/covers.py. */
 typedef struct {
-    uint16_t icon_palette[16], hero_palette[16];
+    uint16_t icon_palette[2][16], hero_palette[2][16];
     uint16_t icon[3*3*16], poses[2][64*16];
 } Cover;
 enum CoverSlot { RAYQUAZA, CHARIZARD };
@@ -45,7 +45,7 @@ typedef struct {
     unsigned elapsed, notice;
     bool shuffle, paused, save_failed;
     enum Sort track_sort, album_sort;
-    bool fading, seeking;
+    bool fading, seeking, shiny;
 } Player;
 extern Player player;
 extern uint16_t visible_tracks[TRACK_COUNT];

@@ -95,15 +95,25 @@ def make_cover(cart, name):
         raw = lz(cart, 0xb02368)
         poses = [sprite(raw[i:i+2048], 64, 64) for i in (0,2048)]
         hero_pal = lz(cart, 0xc337f8)
+        shiny_pal = lz(cart, 0xc33c3c)
+        icon_shades = {6: 12, 7: 11, 8: 3, 9: 5, 12: 4}
         icon_at = 0xc33c64
     else:
         poses, hero_pal = coiled_rayquaza(cart)
+        shiny_pal = lz(cart, 0xd38644)
+        icon_shades = {4: 2, 5: 4, 6: 5, 13: 8}
         icon_at = 0xd3866c
     heroes = fit(poses, (64,46), 64)
     icon = fit([sprite(cart[icon_at:icon_at+512], 32, 32)], (23,23), 24)[0]
     pointers = struct.unpack_from("<440I", cart, 0x57bca8)
     species = pointers.index(0x08000000+icon_at)
     pal_at = 0xdde1f8 + 32*cart[0x57c388+species]
+    icon_pal = cart[pal_at:pal_at+32]
+    # Party icons share palettes across species. Match their body and detail
+    # colors to the corresponding entries in the species' shiny battle palette.
+    shiny_icon = bytearray(icon_pal)
+    for dest, src in icon_shades.items():
+        shiny_icon[dest*2:dest*2+2] = shiny_pal[src*2:src*2+2]
     # Keep the order in sync with Cover in player.h.
-    return (cart[pal_at:pal_at+32] + hero_pal + pack_tiles(icon)
+    return (icon_pal + shiny_icon + hero_pal + shiny_pal + pack_tiles(icon)
             + b"".join(pack_tiles(pose) for pose in heroes))

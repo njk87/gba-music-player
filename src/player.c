@@ -17,10 +17,17 @@ static uint16_t routing_l,routing_h;
 static unsigned seek_target;
 
 static unsigned random_below(unsigned n) {
-    random_state ^= random_state<<13;
-    random_state ^= random_state>>17;
-    random_state ^= random_state<<5;
+    uint32_t limit=UINT32_MAX-UINT32_MAX%n;
+    do {
+        random_state ^= random_state<<13;
+        random_state ^= random_state>>17;
+        random_state ^= random_state<<5;
+    } while(random_state>limit);
     return random_state%n;
+}
+static void mix_input_timing(void) {
+    random_state ^= vblanks * 2654435761u;
+    if(!random_state) random_state=1;
 }
 static int collect(int source,uint16_t *out) {
     int start=0,end=TRACK_COUNT,n=0;
@@ -130,8 +137,7 @@ static void begin_queue(int source,int row,bool shuffle) {
     player.queue_source=source;
     player.shuffle=shuffle;
     if(shuffle) {
-        random_state ^= vblanks * 2654435761u;
-        if(!random_state) random_state=1;
+        mix_input_timing();
         mix_queue();
     }
     player.position=shuffle?0:row;
@@ -304,7 +310,16 @@ int main(void) {
             pressed|=keys&(UP|DOWN|LEFT|RIGHT);
         pressed=(pressed&~(L|R)) | shoulder_input(keys,previous);
         previous=keys;
-        if(pressed) controls(pressed);
+        if(pressed) {
+            enum Screen before=player.screen;
+            bool had_song=player.current>=0;
+            controls(pressed);
+            bool first_portrait=player.screen==HOME && !had_song && player.current>=0;
+            if((before!=player.screen && player.screen!=TRACK_LIST) || first_portrait) {
+                mix_input_timing();
+                player.shiny=random_below(100)==0;
+            }
+        }
         bool refresh=pressed!=0;
         if(player.seeking) {
             seek_audio();
