@@ -1,0 +1,38 @@
+#pragma once
+#include <stdint.h>
+#include <stdbool.h>
+#include "counts.h"
+
+typedef struct {
+    const char *title;
+    const void *header;
+    uint16_t key;
+    uint32_t frames;
+} Track;
+typedef struct {
+    const char *title;
+    uint16_t first, count;
+} Album;
+extern const Album albums[ALBUM_COUNT];
+extern const Track tracks[TRACK_COUNT];
+#define SAVE_KEYS 2048
+extern uint8_t likes[SAVE_KEYS / 8];
+void load_likes(void);
+bool toggle_like(unsigned key);
+static inline bool liked(unsigned key) { return (likes[key >> 3] >> (key & 7)) & 1; }
+
+#define REG16(a) (*(volatile uint16_t *)(a))
+enum { A=1, B=2, SELECT=4, START=8, RIGHT=16, LEFT=32, UP=64, DOWN=128, R=256, L=512 };
+enum Screen { HOME, ALBUM_LIST, TRACK_LIST, NOW };
+enum { ALL=-2, LIKED=-1 };
+typedef struct {
+    enum Screen screen, back;
+    int home, album, collection, cursor, current, queue_source, position, length;
+    unsigned elapsed, notice;
+    bool shuffle, paused, save_failed;
+} Player;
+extern Player player;
+extern uint16_t visible_tracks[TRACK_COUNT];
+extern int visible_count;
+void display_init(void);
+void draw(void);

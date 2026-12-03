@@ -1,0 +1,194 @@
+#include "player.h"
+
+/* Five columns, least significant bit at the top of each glyph. */
+static const uint8_t letters[][5]={
+ {126,9,9,9,126},{127,73,73,73,54},{62,65,65,65,34},{127,65,65,34,28},
+ {127,73,73,73,65},{127,9,9,9,1},{62,65,73,73,122},{127,8,8,8,127},
+ {0,65,127,65,0},{32,64,65,63,1},{127,8,20,34,65},{127,64,64,64,64},
+ {127,2,12,2,127},{127,4,8,16,127},{62,65,65,65,62},{127,9,9,9,6},
+ {62,65,81,33,94},{127,9,25,41,70},{38,73,73,73,50},{1,1,127,1,1},
+ {63,64,64,64,63},{31,32,64,32,31},{63,64,56,64,63},{99,20,8,20,99},
+ {7,8,112,8,7},{97,81,73,69,67}};
+static const uint8_t lower[][5]={
+ {32,84,84,84,120},{127,72,68,68,56},{56,68,68,68,32},{56,68,68,72,127},
+ {56,84,84,84,24},{8,126,9,1,2},{12,82,82,82,62},{127,8,4,4,120},
+ {0,68,125,64,0},{32,64,68,61,0},{127,16,40,68,0},{0,65,127,64,0},
+ {124,4,24,4,120},{124,8,4,4,120},{56,68,68,68,56},{124,20,20,20,8},
+ {8,20,20,24,124},{124,8,4,4,8},{72,84,84,84,32},{4,63,68,64,32},
+ {60,64,64,32,124},{28,32,64,32,28},{60,64,48,64,60},{68,40,16,40,68},
+ {12,80,80,80,60},{68,100,84,76,68}};
+static const uint8_t digits[][5]={
+ {62,81,73,69,62},{0,66,127,64,0},{66,97,81,73,70},{33,65,69,75,49},
+ {24,20,18,127,16},{39,69,69,69,57},{60,74,73,73,48},{1,113,9,5,3},
+ {54,73,73,73,54},{6,73,73,41,30}};
+static const char punctuation[]=" .,:-/+'()!?#&[]<>*=_%";
+static const uint8_t marks[][5]={
+ {0},{0,96,96,0,0},{0,64,48,0,0},{0,54,54,0,0},{8,8,8,8,8},
+ {32,16,8,4,2},{8,8,62,8,8},{0,0,3,0,0},{0,28,34,65,0},
+ {0,65,34,28,0},{0,0,95,0,0},{2,1,81,9,6},{20,127,20,127,20},
+ {54,73,85,34,80},{0,127,65,65,0},{0,65,65,127,0},{8,20,34,65,0},
+ {0,65,34,20,8},{20,8,62,8,20},{20,20,20,20,20},{64,64,64,64,64},
+ {99,19,8,100,99}};
+enum { INK,DIM,MINT,SELECTED,PANEL,GOLD };
+enum { HEART=128, TRIANGLE, BAR_ON, BAR_OFF, RULE, TAPE };
+static uint16_t map[20][32];
+static int length(const char *s) {int n=0;while(s[n]) n++;return n;}
+static void put(int x,int y,int tile,int pal) {map[y][x]=tile|(pal<<12);}
+static void write_text(int x,int y,const char *s,int pal,int width) {
+    while(*s && width-->0 && x<30) put(x++,y,(uint8_t)*s++,pal);
+}
+static void center(int y,const char *s,int pal) {
+    int n=length(s);
+    write_text(n<30?(30-n)/2:0,y,s,pal,30);
+}
+static void number(char *s,unsigned n) {
+    char rev[10]; int i=0;
+    do {rev[i++]='0'+n%10;n/=10;} while(n);
+    while(i) *s++=rev[--i];
+    *s=0;
+}
+static void row(int y,bool selected,const char *title,int mark) {
+    int p=selected?SELECTED:INK;
+    for(int x=1;x<=28;x++) put(x,y,' ',p);
+    if(selected) put(1,y,TRIANGLE,p);
+    write_text(3,y,title,p,mark?24:25);
+    if(mark) put(28,y,mark,selected?p:MINT);
+}
+static void heading(const char *name) {
+    write_text(1,0,"PS",MINT,2);
+    write_text(4,0,"/",DIM,1);
+    write_text(6,0,name,DIM,23);
+    for(int x=1;x<29;x++) put(x,1,RULE,DIM);
+}
+static void tape(int x,int y,int palette) {
+    for(int j=0;j<5;j++) for(int i=0;i<10;i++) put(x+i,y+j,TAPE+j*10+i,palette);
+}
+static void clock_text(char *out,unsigned frames) {
+    unsigned secs=(frames*4389u)>>18;
+    number(out,secs/60);
+    int i=length(out); out[i++]=':';out[i++]='0'+secs%60/10;out[i++]='0'+secs%10;out[i]=0;
+}
+static void title_lines(const char *title) {
+    int y=9;
+    while(*title && y<=11) {
+        int n=length(title);
+        if(n>28) { n=28;while(n>0 && title[n]!=' ') n--;if(!n) n=28; }
+        write_text((30-n)/2,y++,title,INK,n);
+        title+=n;
+        while(*title==' ') title++;
+    }
+}
+static void home(void) {
+    heading("MUSIC LIBRARY");
+    tape(2,3,MINT);
+    write_text(14,4,"Pocket Stereo",INK,14);
+    char count[12]; number(count,TRACK_COUNT);
+    write_text(14,6,count,MINT,5);write_text(15+length(count),6,"tracks",DIM,6);
+    const char *menu[]={"Albums","Liked Songs","Shuffle All","Now Playing"};
+    for(int i=0;i<(player.current<0?3:4);i++) row(10+2*i,i==player.home,menu[i],i==1?HEART:0);
+    center(19,"A  Open",DIM);
+}
+static void album_list(void) {
+    heading("ALBUMS");
+    int first=player.album/5*5;
+    for(int i=first;i<ALBUM_COUNT && i<first+5;i++) {
+        int y=3+(i-first)*3;
+        row(y,i==player.album,albums[i].title,0);
+        char count[12];number(count,albums[i].count);
+        write_text(3,y+1,count,MINT,5);write_text(4+length(count),y+1,"tracks",DIM,6);
+    }
+    center(19,"A Open   START Shuffle  B Back",DIM);
+}
+static void listing(void) {
+    heading(player.collection==LIKED?"LIKED SONGS":"ALBUM TRACKS");
+    write_text(1,3,player.collection==LIKED?"Liked Songs":albums[player.collection].title,MINT,28);
+    if(!visible_count) {
+        center(8,"No liked songs yet",INK);center(11,"Press SELECT on a track",DIM);center(12,"to save it here.",DIM);
+        center(19,"B Back",DIM);return;
+    }
+    int first=player.cursor/8*8;
+    for(int i=first;i<visible_count && i<first+8;i++) {
+        int track=visible_tracks[i];
+        row(5+i-first,i==player.cursor,tracks[track].title,liked(tracks[track].key)?HEART:0);
+    }
+    char range[20],total[12];number(range,player.cursor+1);
+    int end=length(range);range[end++]='/';number(total,visible_count);
+    for(int j=0;j<=length(total);j++) range[end+j]=total[j];
+    write_text(2,14,range,DIM,12);write_text(14,14,"Left/Right Page",DIM,15);
+    center(17,"A Play    START Shuffle",INK);center(19,"SELECT Like      B Back",DIM);
+}
+static void now_playing(void) {
+    heading(player.paused?"PAUSED":player.shuffle?"SHUFFLE PLAY":"NOW PLAYING");
+    if(liked(tracks[player.current].key)) put(28,0,HEART,MINT);
+    int album=0;while(album+1<ALBUM_COUNT && albums[album+1].first<=player.current) album++;
+    tape(10,3,album%2?GOLD:MINT);
+    const Track *t=&tracks[player.current];
+    title_lines(t->title);
+    center(12,albums[album].title,DIM);
+    unsigned filled=player.elapsed*26/t->frames;
+    for(unsigned i=0;i<26;i++) put(2+i,14,i<filled?BAR_ON:BAR_OFF,i<filled?MINT:DIM);
+    char elapsed[12];clock_text(elapsed,player.elapsed);
+    write_text(2,15,elapsed,DIM,8);
+    write_text(18,15,player.shuffle?"Shuffle":"In order",MINT,10);
+    center(17,player.paused?"A Resume     L/R Skip":"A Pause      L/R Skip",INK);
+    center(19,"SELECT Like      B Back",DIM);
+}
+void draw(void) {
+    for(int y=0;y<20;y++) for(int x=0;x<32;x++) map[y][x]=' ';
+    switch(player.screen) {
+        case HOME:home();break;case ALBUM_LIST:album_list();break;
+        case TRACK_LIST:listing();break;case NOW:now_playing();break;
+    }
+    if(player.notice) {
+        for(int x=0;x<30;x++) put(x,19,' ',INK);
+        center(19,player.save_failed?"Flash save failed":"Liked Songs updated",player.save_failed?GOLD:MINT);
+    }
+    volatile uint16_t *dst=(volatile uint16_t *)0x0600f800;
+    for(int y=0;y<20;y++) for(int x=0;x<30;x++) dst[y*32+x]=map[y][x];
+}
+static int tape_pixel(int x,int y) {
+    if(x<1 || x>78 || y<1 || y>38) return 0;
+    if(x<=2 || x>=77 || y<=2 || y>=37) return 1;
+    if(y==6 || y==28) return 1;
+    if(y>29 && (x==15-(y-30)/2 || x==64+(y-30)/2)) return 1;
+    if(y>=10 && y<=24 && x>=12 && x<=67) {
+        int dx=x-(x<40?24:55),dy=y-17,r=dx*dx+dy*dy;
+        if(r<12 || (r>=30 && r<=55)) return 1;
+        if(x>30 && x<50 && (y==13 || y==21 || (y>13 && y<21 && x%4==0))) return 1;
+    }
+    if((x==5 || x==74) && (y==4 || y==34)) return 1;
+    return 0;
+}
+static const uint8_t *glyph(int c) {
+    if(c>='A' && c<='Z') return letters[c-'A'];
+    if(c>='a' && c<='z') return lower[c-'a'];
+    if(c>='0' && c<='9') return digits[c-'0'];
+    for(int i=0;punctuation[i];i++) if(c==punctuation[i]) return marks[i];
+    return marks[0];
+}
+void display_init(void) {
+    REG16(0x04000000)=0x80;
+    volatile uint16_t *pal=(volatile uint16_t *)0x05000000;
+    enum {base=0x20e5};
+    static const uint16_t colors[]={0x7fbd,0x5ed2,0x4ff2,base,0x7fff,0x32df};
+    for(int i=0;i<6;i++) {pal[i*16+1]=colors[i];pal[i*16+2]=(i==SELECTED)?0x4ff2:base;}
+    pal[0]=base;
+    volatile uint16_t *v=(volatile uint16_t *)0x06000000;
+    static const uint8_t heart[]={0,0x36,0x7f,0x7f,0x3e,0x1c,8,0};
+    for(int c=0;c<TAPE+50;c++) for(int y=0;y<8;y++) for(int half=0;half<2;half++) {
+        unsigned bits=0;
+        for(int i=0;i<4;i++) {
+            int x=half*4+i,lit=0;
+            if(c<128 && x>0 && x<=5) lit=(glyph(c)[x-1]>>y)&1;
+            if(c==HEART) lit=(heart[y]>>x)&1;
+            if(c==TRIANGLE) lit=x>=2 && x<=5 && y>=x-1 && y<=8-x;
+            if(c==RULE || c==BAR_OFF) lit=y==4;
+            if(c==BAR_ON) lit=y>=3 && y<=5;
+            if(c>=TAPE) lit=tape_pixel((c-TAPE)%10*8+x,(c-TAPE)/10*8+y);
+            bits|=(lit?1u:2u)<<(4*i);
+        }
+        *v++=bits;
+    }
+    REG16(0x04000008)=31<<8;
+    REG16(0x04000000)=0x100;
+}

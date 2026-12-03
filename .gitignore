@@ -1,0 +1,8 @@
+/build/
+/dist/
+/imports/
+*.gba
+*.sav
+*.zip
+*.wav
+__pycache__/
