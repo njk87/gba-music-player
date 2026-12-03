@@ -2,9 +2,9 @@
   "title": "Pokemon FireRed/LeafGreen",
   "tracks": [
     {
-      "key": 490,
-      "title": "Title Screen",
-      "song": 490
+      "key": 533,
+      "title": "Game Freak",
+      "song": 533
     },
     {
       "key": 489,
@@ -12,175 +12,9 @@
       "song": 489
     },
     {
-      "key": 512,
-      "title": "Pallet Town",
-      "song": 512
-    },
-    {
-      "key": 513,
-      "title": "Professor Oak's Lab",
-      "song": 513
-    },
-    {
-      "key": 503,
-      "title": "Route 1",
-      "song": 503
-    },
-    {
-      "key": 511,
-      "title": "Battle - Champion",
-      "song": 511
-    },
-    {
-      "key": 551,
-      "title": "Battle - Deoxys",
-      "song": 551
-    },
-    {
-      "key": 508,
-      "title": "Battle - Gym Leader",
-      "song": 508
-    },
-    {
-      "key": 553,
-      "title": "Battle - Legendary Bird",
-      "song": 553
-    },
-    {
-      "key": 552,
-      "title": "Battle - Mewtwo",
-      "song": 552
-    },
-    {
-      "key": 509,
-      "title": "Battle - Trainer",
-      "song": 509
-    },
-    {
-      "key": 510,
-      "title": "Battle - Wild",
-      "song": 510
-    },
-    {
-      "key": 542,
-      "title": "Berry Pick",
-      "song": 542
-    },
-    {
-      "key": 534,
-      "title": "Caught",
-      "song": 534
-    },
-    {
-      "key": 531,
-      "title": "Caught Intro",
-      "song": 531
-    },
-    {
-      "key": 521,
-      "title": "Celadon City",
-      "song": 521
-    },
-    {
-      "key": 491,
-      "title": "Cinnabar Island",
-      "song": 491
-    },
-    {
-      "key": 502,
-      "title": "Credits",
-      "song": 502,
-      "seconds": 360
-    },
-    {
-      "key": 494,
-      "title": "Cycling",
-      "song": 494
-    },
-    {
-      "key": 497,
-      "title": "Encounter Boy",
-      "song": 497
-    },
-    {
-      "key": 555,
-      "title": "Encounter Deoxys",
-      "song": 555
-    },
-    {
-      "key": 496,
-      "title": "Encounter Girl",
-      "song": 496
-    },
-    {
-      "key": 554,
-      "title": "Encounter Gym Leader",
-      "song": 554
-    },
-    {
-      "key": 527,
-      "title": "Encounter Rival",
-      "song": 527
-    },
-    {
-      "key": 495,
-      "title": "Encounter Rocket",
-      "song": 495
-    },
-    {
-      "key": 484,
-      "title": "Follow Me",
-      "song": 484
-    },
-    {
-      "key": 520,
-      "title": "Fuchsia City",
-      "song": 520
-    },
-    {
-      "key": 485,
-      "title": "Game Corner",
-      "song": 485
-    },
-    {
-      "key": 533,
-      "title": "Game Freak",
-      "song": 533
-    },
-    {
-      "key": 487,
-      "title": "Gym",
-      "song": 487
-    },
-    {
-      "key": 498,
-      "title": "Hall Of Fame",
-      "song": 498
-    },
-    {
-      "key": 493,
-      "title": "Heal",
-      "song": 493
-    },
-    {
-      "key": 488,
-      "title": "Jigglypuff",
-      "song": 488
-    },
-    {
-      "key": 492,
-      "title": "Lavender Town",
-      "song": 492
-    },
-    {
-      "key": 500,
-      "title": "Mt. Moon",
-      "song": 500
-    },
-    {
-      "key": 541,
-      "title": "Mystery Gift",
-      "song": 541
+      "key": 490,
+      "title": "Title Screen",
+      "song": 490
     },
     {
       "key": 535,
@@ -188,24 +22,59 @@
       "song": 535
     },
     {
-      "key": 537,
-      "title": "New Game Exit",
-      "song": 537
-    },
-    {
       "key": 536,
       "title": "New Game Intro",
       "song": 536
     },
     {
-      "key": 530,
-      "title": "Obtain Key Item",
-      "song": 530
+      "key": 537,
+      "title": "New Game Exit",
+      "song": 537
     },
     {
-      "key": 557,
-      "title": "Pallet Town (Reprise)",
-      "song": 557
+      "key": 512,
+      "title": "Pallet Town",
+      "song": 512
+    },
+    {
+      "key": 514,
+      "title": "Professor Oak",
+      "song": 514
+    },
+    {
+      "key": 513,
+      "title": "Professor Oak's Lab",
+      "song": 513
+    },
+    {
+      "key": 531,
+      "title": "Caught Intro",
+      "song": 531
+    },
+    {
+      "key": 527,
+      "title": "Encounter Rival",
+      "song": 527
+    },
+    {
+      "key": 509,
+      "title": "Battle - Trainer",
+      "song": 509
+    },
+    {
+      "key": 522,
+      "title": "Victory Trainer",
+      "song": 522
+    },
+    {
+      "key": 528,
+      "title": "Rival Exit",
+      "song": 528
+    },
+    {
+      "key": 503,
+      "title": "Route 1",
+      "song": 503
     },
     {
       "key": 526,
@@ -213,19 +82,29 @@
       "song": 526
     },
     {
-      "key": 532,
-      "title": "Photo",
-      "song": 532
+      "key": 558,
+      "title": "Teachy TV Menu",
+      "song": 558
     },
     {
-      "key": 550,
-      "title": "Poke Flute",
-      "song": 550
+      "key": 499,
+      "title": "Viridian Forest",
+      "song": 499
     },
     {
-      "key": 529,
-      "title": "Pokedex Rating",
-      "song": 529
+      "key": 510,
+      "title": "Battle - Wild",
+      "song": 510
+    },
+    {
+      "key": 523,
+      "title": "Victory Wild",
+      "song": 523
+    },
+    {
+      "key": 497,
+      "title": "Encounter Boy",
+      "song": 497
     },
     {
       "key": 515,
@@ -233,9 +112,144 @@
       "song": 515
     },
     {
-      "key": 538,
-      "title": "Pokemon Jump",
-      "song": 538
+      "key": 488,
+      "title": "Jigglypuff",
+      "song": 488
+    },
+    {
+      "key": 493,
+      "title": "Heal",
+      "song": 493
+    },
+    {
+      "key": 484,
+      "title": "Follow Me",
+      "song": 484
+    },
+    {
+      "key": 487,
+      "title": "Gym",
+      "song": 487
+    },
+    {
+      "key": 554,
+      "title": "Encounter Gym Leader",
+      "song": 554
+    },
+    {
+      "key": 508,
+      "title": "Battle - Gym Leader",
+      "song": 508
+    },
+    {
+      "key": 524,
+      "title": "Victory Gym Leader",
+      "song": 524
+    },
+    {
+      "key": 505,
+      "title": "Route 3",
+      "song": 505
+    },
+    {
+      "key": 496,
+      "title": "Encounter Girl",
+      "song": 496
+    },
+    {
+      "key": 500,
+      "title": "Mt. Moon",
+      "song": 500
+    },
+    {
+      "key": 525,
+      "title": "Vermilion City",
+      "song": 525
+    },
+    {
+      "key": 516,
+      "title": "S.S. Anne",
+      "song": 516
+    },
+    {
+      "key": 494,
+      "title": "Cycling",
+      "song": 494
+    },
+    {
+      "key": 492,
+      "title": "Lavender Town",
+      "song": 492
+    },
+    {
+      "key": 518,
+      "title": "Pokemon Tower",
+      "song": 518
+    },
+    {
+      "key": 521,
+      "title": "Celadon City",
+      "song": 521
+    },
+    {
+      "key": 485,
+      "title": "Game Corner",
+      "song": 485
+    },
+    {
+      "key": 532,
+      "title": "Photo",
+      "song": 532
+    },
+    {
+      "key": 486,
+      "title": "Rocket Hideout",
+      "song": 486
+    },
+    {
+      "key": 495,
+      "title": "Encounter Rocket",
+      "song": 495
+    },
+    {
+      "key": 519,
+      "title": "Silph Co.",
+      "song": 519
+    },
+    {
+      "key": 506,
+      "title": "Route 11",
+      "song": 506
+    },
+    {
+      "key": 550,
+      "title": "Poke Flute",
+      "song": 550
+    },
+    {
+      "key": 520,
+      "title": "Fuchsia City",
+      "song": 520
+    },
+    {
+      "key": 517,
+      "title": "Surf",
+      "song": 517
+    },
+    {
+      "key": 553,
+      "title": "Battle - Legendary Bird",
+      "song": 553
+    },
+    {
+      "key": 534,
+      "title": "Caught",
+      "song": 534
+    },
+    {
+      "key": 491,
+      "title": "Cinnabar Island",
+      "song": 491
     },
     {
       "key": 501,
@@ -248,29 +262,90 @@
       "song": 540
     },
     {
-      "key": 518,
-      "title": "Pokemon Tower",
-      "song": 518
+      "key": 529,
+      "title": "Pokedex Rating",
+      "song": 529
     },
     {
-      "key": 514,
-      "title": "Professor Oak",
-      "song": 514
+      "key": 548,
+      "title": "Sevii Islands 4-5",
+      "song": 548
     },
     {
-      "key": 528,
-      "title": "Rival Exit",
-      "song": 528
+      "key": 538,
+      "title": "Pokemon Jump",
+      "song": 538
     },
     {
-      "key": 486,
-      "title": "Rocket Hideout",
-      "song": 486
+      "key": 542,
+      "title": "Berry Pick",
+      "song": 542
     },
     {
-      "key": 506,
-      "title": "Route 11",
-      "song": 506
+      "key": 545,
+      "title": "Sevii Route",
+      "song": 545
+    },
+    {
+      "key": 549,
+      "title": "Sevii Islands 6-7",
+      "song": 549
+    },
+    {
+      "key": 539,
+      "title": "Union Room",
+      "song": 539
+    },
+    {
+      "key": 541,
+      "title": "Mystery Gift",
+      "song": 541
+    },
+    {
+      "key": 530,
+      "title": "Obtain Key Item",
+      "song": 530
+    },
+    {
+      "key": 552,
+      "title": "Battle - Mewtwo",
+      "song": 552
+    },
+    {
+      "key": 507,
+      "title": "Victory Road",
+      "song": 507
+    },
+    {
+      "key": 511,
+      "title": "Battle - Champion",
+      "song": 511
+    },
+    {
+      "key": 557,
+      "title": "Pallet Town (Reprise)",
+      "song": 557
+    },
+    {
+      "key": 498,
+      "title": "Hall Of Fame",
+      "song": 498
+    },
+    {
+      "key": 502,
+      "title": "Credits",
+      "song": 502,
+      "seconds": 360
+    },
+    {
+      "key": 555,
+      "title": "Encounter Deoxys",
+      "song": 555
+    },
+    {
+      "key": 551,
+      "title": "Battle - Deoxys",
+      "song": 551
     },
     {
       "key": 504,
@@ -278,19 +353,14 @@
       "song": 504
     },
     {
-      "key": 505,
-      "title": "Route 3",
-      "song": 505
-    },
-    {
-      "key": 516,
-      "title": "S.S. Anne",
-      "song": 516
-    },
-    {
       "key": 543,
       "title": "Sevii Cave",
       "song": 543
+    },
+    {
+      "key": 544,
+      "title": "Teachy TV Show",
+      "song": 544
     },
     {
       "key": 546,
@@ -303,79 +373,9 @@
       "song": 547
     },
     {
-      "key": 548,
-      "title": "Sevii Islands 4-5",
-      "song": 548
-    },
-    {
-      "key": 549,
-      "title": "Sevii Islands 6-7",
-      "song": 549
-    },
-    {
-      "key": 545,
-      "title": "Sevii Route",
-      "song": 545
-    },
-    {
-      "key": 519,
-      "title": "Silph Co.",
-      "song": 519
-    },
-    {
-      "key": 517,
-      "title": "Surf",
-      "song": 517
-    },
-    {
-      "key": 558,
-      "title": "Teachy TV Menu",
-      "song": 558
-    },
-    {
-      "key": 544,
-      "title": "Teachy TV Show",
-      "song": 544
-    },
-    {
       "key": 556,
       "title": "Trainer Tower",
       "song": 556
-    },
-    {
-      "key": 539,
-      "title": "Union Room",
-      "song": 539
-    },
-    {
-      "key": 525,
-      "title": "Vermilion City",
-      "song": 525
-    },
-    {
-      "key": 524,
-      "title": "Victory Gym Leader",
-      "song": 524
-    },
-    {
-      "key": 507,
-      "title": "Victory Road",
-      "song": 507
-    },
-    {
-      "key": 522,
-      "title": "Victory Trainer",
-      "song": 522
-    },
-    {
-      "key": 523,
-      "title": "Victory Wild",
-      "song": 523
-    },
-    {
-      "key": 499,
-      "title": "Viridian Forest",
-      "song": 499
     }
   ]
 }

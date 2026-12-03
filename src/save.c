@@ -8,6 +8,7 @@ uint8_t likes[SAVE_KEYS / 8];
 enum { SLOT=512, SLOTS=16, SECTOR=4096, PAYLOAD=8, COMMIT=511 };
 static int latest;
 static uint32_t sequence;
+static void load_history(void);
 
 static void command(uint8_t code) {
     flash[0x5555] = 0xaa;
@@ -43,6 +44,7 @@ void load_likes(void) {
     }
     if(latest>=0)
         for(unsigned j=0;j<sizeof likes;j++) likes[j]=flash[latest*SLOT+PAYLOAD+j];
+    load_history();
 }
 static bool wait_byte(unsigned address,uint8_t value) {
     for(unsigned i=0;i<400000;i++)
@@ -55,6 +57,104 @@ static bool program(unsigned address,uint8_t value) {
     command(0xa0);
     flash[address]=value;
     return wait_byte(address,value);
+}
+static bool erase_sector(unsigned address) {
+    command(0x80);
+    flash[0x5555]=0xaa;
+    flash[0x2aaa]=0x55;
+    flash[address]=0x30;
+    return wait_byte(address,0xff);
+}
+/* Separate from PLK1 favorites. Each group has room for a compacted list
+   of every stable key plus another thousand plays before reclamation. */
+enum { HISTORY_BASE=8192, GROUP=3*SECTOR, HEADER=16 };
+uint16_t recency[SAVE_KEYS];
+static uint16_t recent_keys[SAVE_KEYS];
+static unsigned history_count, active_group, next_entry, generation;
+
+static void touch(unsigned key) {
+    unsigned rank=recency[key];
+    unsigned pos=rank ? rank-1 : history_count++;
+    for(; pos+1<history_count; pos++) {
+        recent_keys[pos]=recent_keys[pos+1];
+        recency[recent_keys[pos]]=pos+1;
+    }
+    recent_keys[pos]=key;
+    recency[key]=pos+1;
+}
+static bool history_header(unsigned base) {
+    return word(flash+base)==0x31485350 && flash[base+12]==0x53 &&
+           word(flash+base+8)==~word(flash+base+4);
+}
+static void load_history(void) {
+    for(unsigned i=0;i<2;i++) {
+        unsigned base=HISTORY_BASE+i*GROUP;
+        if(history_header(base) && (!active_group ||
+           (int32_t)(word(flash+base+4)-generation)>0)) {
+            active_group=base;
+            generation=word(flash+base+4);
+        }
+    }
+    next_entry=HEADER;
+    if(!active_group) return;
+    /* Scan backwards so each stable key is recovered once, even after
+       thousands of plays. Then put the compact list in chronological order. */
+    for(unsigned offset=GROUP;offset>HEADER;) {
+        offset-=4;
+        uint32_t value=word(flash+active_group+offset);
+        if(value==0xffffffff) continue;
+        if(next_entry==HEADER) next_entry=offset+4;
+        unsigned key=value & 0xffff;
+        if(key<SAVE_KEYS && !recency[key] && (value>>16)==(key^0xffff)) {
+            recent_keys[history_count++]=key;
+            recency[key]=1;
+        }
+    }
+    for(unsigned i=0;i<history_count/2;i++) {
+        unsigned j=history_count-1-i;
+        unsigned key=recent_keys[i];
+        recent_keys[i]=recent_keys[j];
+        recent_keys[j]=key;
+    }
+    for(unsigned i=0;i<history_count;i++) recency[recent_keys[i]]=i+1;
+}
+static bool write_word(unsigned addr,uint32_t value) {
+    for(unsigned i=0;i<4;i++) if(!program(addr+i,value>>(8*i))) return false;
+    return true;
+}
+static uint32_t history_entry(unsigned key) {
+    return key | ((key^0xffffu)<<16);
+}
+bool remember_play(unsigned key) {
+    if(recency[key] && recency[key]==history_count) return true;
+    if(active_group && next_entry<GROUP) {
+        unsigned addr=active_group+next_entry;
+        next_entry+=4;
+        if(!write_word(addr,history_entry(key))) return false;
+    } else {
+        unsigned base=active_group==HISTORY_BASE ? HISTORY_BASE+GROUP : HISTORY_BASE;
+        for(unsigned i=0;i<GROUP;i+=SECTOR) {
+            for(unsigned j=0;j<SECTOR;j+=4) {
+                if(word(flash+base+i+j)==0xffffffff) continue;
+                if(!erase_sector(base+i)) return false;
+                break;
+            }
+        }
+        unsigned offset=HEADER;
+        for(unsigned j=0;j<history_count;j++) {
+            if(recent_keys[j]==key) continue;
+            if(!write_word(base+offset,history_entry(recent_keys[j]))) return false;
+            offset+=4;
+        }
+        if(!write_word(base+offset,history_entry(key)) || !write_word(base,0x31485350) ||
+           !write_word(base+4,generation+1) || !write_word(base+8,~(generation+1)) ||
+           !program(base+12,0x53)) return false;
+        generation++;
+        active_group=base;
+        next_entry=offset+4;
+    }
+    touch(key);
+    return true;
 }
 static bool empty(unsigned addr) {
     for(unsigned j=0;j<SLOT;j++) if(flash[addr+j]!=0xff) return false;
@@ -70,11 +170,7 @@ static bool store(void) {
         bool clean=true;
         for(unsigned j=0;j<SECTOR;j++) if(flash[address+j]!=0xff) {clean=false; break;}
         if(!clean) {
-            command(0x80);
-            flash[0x5555]=0xaa;
-            flash[0x2aaa]=0x55;
-            flash[address]=0x30;
-            if(!wait_byte(address,0xff)) return false;
+            if(!erase_sector(address)) return false;
         }
     }
     uint8_t record[PAYLOAD+sizeof likes+4];

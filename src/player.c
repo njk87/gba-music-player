@@ -9,10 +9,12 @@ extern void irq_entry(void);
 volatile uint32_t vblanks;
 Player player;
 uint16_t visible_tracks[TRACK_COUNT];
+uint16_t visible_albums[ALBUM_COUNT];
 int visible_count;
-static uint16_t queue[TRACK_COUNT];
+static uint16_t queue[TRACK_COUNT < 2 ? 2 : TRACK_COUNT];
 static uint32_t random_state;
 static uint16_t routing_l,routing_h;
+static unsigned seek_target;
 
 static unsigned random_below(unsigned n) {
     random_state ^= random_state<<13;
@@ -29,6 +31,52 @@ static int collect(int source,uint16_t *out) {
     for(int i=start;i<end;i++) if(source!=LIKED || liked(tracks[i].key)) out[n++]=i;
     return n;
 }
+static unsigned album_recent[ALBUM_COUNT];
+static uint16_t sort_buffer[TRACK_COUNT], sort_key[TRACK_COUNT];
+static void sort_rows(uint16_t *rows,int count,enum Sort mode,bool album) {
+    if(mode==SOUNDTRACK) return;
+    for(int i=0;i<count;i++) {
+        unsigned id=rows[i];
+        if(mode==ALPHABETICAL) sort_key[id]=album?album_alpha[id]:track_alpha[id];
+        else sort_key[id]=SAVE_KEYS-(album?album_recent[id]:recency[tracks[id].key]);
+    }
+    for(int width=1;width<count;width*=2) {
+        for(int start=0;start<count;start+=2*width) {
+            int mid=start+width<count?start+width:count;
+            int end=mid+width<count?mid+width:count;
+            int a=start,b=mid;
+            for(int i=start;i<end;i++) {
+                if(a<mid && (b==end || sort_key[rows[a]]<=sort_key[rows[b]]))
+                    sort_buffer[i]=rows[a++];
+                else sort_buffer[i]=rows[b++];
+            }
+        }
+        for(int i=0;i<count;i++) rows[i]=sort_buffer[i];
+    }
+}
+static int locate(const uint16_t *rows,int count,int item,int fallback) {
+    for(int i=0;i<count;i++) if(rows[i]==item) return i;
+    return count && fallback>=count?count-1:fallback;
+}
+static void refresh_albums(void) {
+    int selected=visible_albums[player.album];
+    for(int i=0;i<ALBUM_COUNT;i++) {
+        visible_albums[i]=i;
+        album_recent[i]=0;
+        for(int j=albums[i].first;j<albums[i].first+albums[i].count;j++) {
+            unsigned rank=recency[tracks[j].key];
+            if(rank>album_recent[i]) album_recent[i]=rank;
+        }
+    }
+    sort_rows(visible_albums,ALBUM_COUNT,player.album_sort,true);
+    player.album=locate(visible_albums,ALBUM_COUNT,selected,0);
+}
+static void refresh_tracks(void) {
+    int selected=visible_count?visible_tracks[player.cursor]:-1;
+    visible_count=collect(player.collection,visible_tracks);
+    sort_rows(visible_tracks,visible_count,player.track_sort,false);
+    player.cursor=visible_count?locate(visible_tracks,visible_count,selected,player.cursor):0;
+}
 static void mix_queue(void) {
     for(int i=player.length-1;i>0;i--) {
         unsigned j=random_below(i+1);
@@ -38,18 +86,29 @@ static void mix_queue(void) {
     }
 }
 static void unmute(void) {
-    if(player.paused) {
+    if(player.paused || player.seeking) {
         REG16(0x04000080)=routing_l;
         REG16(0x04000082)=routing_h;
         player.paused=false;
     }
 }
-static void start_track(void) {
-    unmute();
+static void restart_audio(void) {
     DRIVER1(0x082e0978)((void *)bgm);
-    player.current=queue[player.position];
     DRIVER2(0x082e0894)((void *)bgm,tracks[player.current].header);
     player.elapsed=0;
+    player.fading=false;
+}
+static void start_track(void) {
+    unmute();
+    player.seeking=false;
+    player.current=queue[player.position];
+    restart_audio();
+    if(!remember_play(tracks[player.current].key)) {
+        player.save_failed=true;
+        player.notice=85;
+    }
+    if(player.track_sort==RECENT && player.screen==TRACK_LIST) refresh_tracks();
+    if(player.album_sort==RECENT) refresh_albums();
 }
 static void advance(int step) {
     if(player.current<0) return;
@@ -66,6 +125,7 @@ static void advance(int step) {
 static void begin_queue(int source,int row,bool shuffle) {
     int count=collect(source,queue);
     if(!count) return;
+    if(!shuffle) sort_rows(queue,count,player.track_sort,false);
     player.length=count;
     player.queue_source=source;
     player.shuffle=shuffle;
@@ -75,13 +135,12 @@ static void begin_queue(int source,int row,bool shuffle) {
         mix_queue();
     }
     player.position=shuffle?0:row;
-    player.back=player.screen;
-    player.screen=NOW;
     start_track();
 }
 static void open_tracks(int collection) {
     player.collection=collection;
     visible_count=collect(collection,visible_tracks);
+    sort_rows(visible_tracks,visible_count,player.track_sort,false);
     player.cursor=0;
     player.screen=TRACK_LIST;
 }
@@ -90,8 +149,7 @@ static void favorite(int track) {
     player.notice=85;
     if(player.save_failed) return;
     if(player.collection==LIKED) {
-        visible_count=collect(LIKED,visible_tracks);
-        if(player.cursor>=visible_count) player.cursor=visible_count?visible_count-1:0;
+        refresh_tracks();
     }
     if(player.current<0 || player.queue_source!=LIKED) return;
     if(liked(tracks[track].key)) {
@@ -122,13 +180,23 @@ static int move(int index,int count,int keys,int page) {
     return index;
 }
 static void controls(unsigned keys) {
+    if((keys&(L|R))==(L|R)) {
+        if(player.screen==TRACK_LIST) {
+            player.track_sort=(player.track_sort+1)%3;
+            refresh_tracks();
+        } else if(player.screen==ALBUM_LIST) {
+            player.album_sort=(player.album_sort+1)%3;
+            refresh_albums();
+        }
+        return;
+    }
     if(keys&R) { advance(1); return; }
     if(keys&L) { advance(-1); return; }
     switch(player.screen) {
     case HOME:
         player.home=move(player.home,player.current<0?3:4,keys,1);
         if(!(keys&(A|START))) break;
-        if(player.home==0) player.screen=ALBUM_LIST;
+        if(player.home==0) { refresh_albums(); player.screen=ALBUM_LIST; }
         if(player.home==1) open_tracks(LIKED);
         if(player.home==2) begin_queue(ALL,0,true);
         if(player.home==3) { player.back=HOME; player.screen=NOW; }
@@ -136,8 +204,8 @@ static void controls(unsigned keys) {
     case ALBUM_LIST:
         player.album=move(player.album,ALBUM_COUNT,keys,5);
         if(keys&B) player.screen=HOME;
-        else if(keys&A) open_tracks(player.album);
-        else if(keys&START) begin_queue(player.album,0,true);
+        else if(keys&A) open_tracks(visible_albums[player.album]);
+        else if(keys&START) begin_queue(visible_albums[player.album],0,true);
         break;
     case TRACK_LIST:
         player.cursor=move(player.cursor,visible_count,keys,8);
@@ -150,8 +218,23 @@ static void controls(unsigned keys) {
     case NOW:
         if(keys&B) player.screen=player.back;
         else if(keys&SELECT) favorite(player.current);
+        else if(keys&(LEFT|RIGHT)) {
+            const Track *t=&tracks[player.current];
+            int target=(int)(player.seeking?seek_target:player.elapsed)+(keys&LEFT?-597:597);
+            if(target<0) target=0;
+            if((unsigned)target>=t->frames) target=t->frames-1;
+            seek_target=(unsigned)target;
+            if(!player.seeking && !player.paused) {
+                routing_l=REG16(0x04000080); routing_h=REG16(0x04000082);
+            }
+            REG16(0x04000080)=0;
+            REG16(0x04000082)=routing_h & ~0x3300;
+            player.seeking=true;
+            if(seek_target<player.elapsed || player.fading) restart_audio();
+        }
         else if(keys&(A|START)) {
-            if(player.paused) unmute();
+            if(player.seeking) player.paused=!player.paused;
+            else if(player.paused) unmute();
             else {
                 routing_l=REG16(0x04000080); routing_h=REG16(0x04000082);
                 REG16(0x04000080)=routing_l & 0xff;
@@ -163,12 +246,44 @@ static void controls(unsigned keys) {
     }
     if(player.current<0 && player.home>2) player.home=0;
 }
+/* Resolve single shoulder presses on release, so slightly staggered chords
+   can sort a list without also changing the song. */
+static unsigned shoulder_input(unsigned keys,unsigned previous) {
+    static bool chord;
+    unsigned now=keys&(L|R), prior=previous&(L|R);
+    if(now==(L|R) && !chord) { chord=true; return L|R; }
+    if(now) return 0;
+    bool consumed=chord;
+    chord=false;
+    return consumed?0:prior;
+}
+static void seek_audio(void) {
+    /* Replay the native mixer as well as the sequencer. This advances sample
+       pointers, tempo changes, envelopes and pattern state, including WAVs.
+       Yield every display frame so another seek or track skip is responsive. */
+    unsigned frame=vblanks;
+    while(player.elapsed<seek_target && vblanks==frame) {
+        if(seek_target-player.elapsed>6) silent_frame();
+        else DRIVER0(0x082e0124)();
+        REG16(0x04000080)=0;
+        player.elapsed++;
+        if(player.elapsed>3 && !(bgm[1]&0xffff)) break;
+    }
+    if(player.elapsed>=seek_target || (player.elapsed>3 && !(bgm[1]&0xffff))) {
+        player.seeking=false;
+        if(!player.paused) {
+            REG16(0x04000080)=routing_l;
+            REG16(0x04000082)=routing_h;
+        }
+    }
+}
 int main(void) {
     player.current=-1;
     player.collection=ALL;
     random_state=0x941e172d;
     display_init();
     load_likes();
+    refresh_albums();
     DRIVER0(0x082e0070)();
     /* Allow twelve simultaneous sampled voices for the soundtrack. */
     ((void (*)(unsigned))0x082e0679)(0xc00);
@@ -186,18 +301,31 @@ int main(void) {
         if(keys!=previous) held=0;
         else if((keys&(UP|DOWN|LEFT|RIGHT)) && ++held>=18 && (held-18)%4==0)
             pressed|=keys&(UP|DOWN|LEFT|RIGHT);
+        pressed=(pressed&~(L|R)) | shoulder_input(keys,previous);
         previous=keys;
         if(pressed) controls(pressed);
         bool refresh=pressed!=0;
+        if(player.seeking) {
+            seek_audio();
+            if(pressed || !player.seeking || vblanks%8==0) draw();
+            continue;
+        }
         if(!player.paused) DRIVER0(0x082e0124)();
         if(player.current>=0 && !player.paused) {
+            const Track *t=&tracks[player.current];
             player.elapsed++;
-            if(player.elapsed>=tracks[player.current].frames ||
+            if(!player.fading && ((t->ending==LOOP && bgm[3]>t->end_tick) ||
+               (t->ending==TIMED && player.elapsed>=t->frames))) {
+                ((void (*)(void *,unsigned))0x082e0051)((void *)bgm,4);
+                player.fading=true;
+            }
+            if((t->ending==WAVE && player.elapsed>=t->frames) ||
                (player.elapsed>3 && !(bgm[1]&0xffff))) {
                 advance(1);
+                ((void (*)(void *,unsigned))0x082e0329)((void *)bgm,1);
                 refresh=true;
             }
-            if(player.screen==NOW && player.elapsed%30==0) refresh=true;
+            if(player.elapsed%8==0) refresh=true;
         }
         if(player.notice && !--player.notice) refresh=true;
         if(refresh) draw();

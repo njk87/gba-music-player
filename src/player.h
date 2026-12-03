@@ -3,11 +3,15 @@
 #include <stdbool.h>
 #include "counts.h"
 
+enum Ending { LOOP, NATURAL, TIMED, WAVE };
+enum Sort { SOUNDTRACK, ALPHABETICAL, RECENT };
 typedef struct {
     const char *title;
     const void *header;
     uint16_t key;
     uint32_t frames;
+    uint32_t end_tick;
+    enum Ending ending;
 } Track;
 typedef struct {
     const char *title;
@@ -15,8 +19,11 @@ typedef struct {
 } Album;
 extern const Album albums[ALBUM_COUNT];
 extern const Track tracks[TRACK_COUNT];
+extern const uint16_t track_alpha[TRACK_COUNT], album_alpha[ALBUM_COUNT];
 #define SAVE_KEYS 2048
 extern uint8_t likes[SAVE_KEYS / 8];
+extern uint16_t recency[SAVE_KEYS];
+bool remember_play(unsigned key);
 void load_likes(void);
 bool toggle_like(unsigned key);
 static inline bool liked(unsigned key) { return (likes[key >> 3] >> (key & 7)) & 1; }
@@ -30,9 +37,13 @@ typedef struct {
     int home, album, collection, cursor, current, queue_source, position, length;
     unsigned elapsed, notice;
     bool shuffle, paused, save_failed;
+    enum Sort track_sort, album_sort;
+    bool fading, seeking;
 } Player;
 extern Player player;
 extern uint16_t visible_tracks[TRACK_COUNT];
+extern uint16_t visible_albums[ALBUM_COUNT];
 extern int visible_count;
 void display_init(void);
+void silent_frame(void);
 void draw(void);

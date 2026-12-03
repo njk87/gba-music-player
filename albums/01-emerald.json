@@ -2,14 +2,24 @@
   "title": "Pokemon Emerald",
   "tracks": [
     {
+      "key": 414,
+      "title": "Opening Movie",
+      "song": 414
+    },
+    {
+      "key": 442,
+      "title": "Intro Battle",
+      "song": 442
+    },
+    {
       "key": 413,
       "title": "Title Screen",
       "song": 413
     },
     {
-      "key": 414,
-      "title": "Opening Movie",
-      "song": 414
+      "key": 374,
+      "title": "Introductions (Route 122)",
+      "song": 374
     },
     {
       "key": 405,
@@ -22,84 +32,54 @@
       "song": 383
     },
     {
+      "key": 415,
+      "title": "Encounter May",
+      "song": 415
+    },
+    {
+      "key": 410,
+      "title": "Help",
+      "song": 410
+    },
+    {
+      "key": 474,
+      "title": "Battle - Wild",
+      "song": 474
+    },
+    {
+      "key": 353,
+      "title": "Victory Wild",
+      "song": 353
+    },
+    {
       "key": 359,
       "title": "Route 101",
       "song": 359
     },
     {
-      "key": 381,
-      "title": "Abandoned Ship",
-      "song": 381
+      "key": 363,
+      "title": "Oldale Town",
+      "song": 363
     },
     {
-      "key": 443,
-      "title": "Abnormal Weather",
-      "song": 443
+      "key": 400,
+      "title": "Pokemon Center",
+      "song": 400
     },
     {
-      "key": 430,
-      "title": "Aqua Magma Hideout",
-      "song": 430
+      "key": 368,
+      "title": "Heal",
+      "song": 368
     },
     {
-      "key": 388,
-      "title": "Awaken Legend",
-      "song": 388
+      "key": 380,
+      "title": "Encounter Male",
+      "song": 380
     },
     {
-      "key": 475,
-      "title": "Battle - Aqua Magma",
-      "song": 475
-    },
-    {
-      "key": 483,
-      "title": "Battle - Aqua Magma Leader",
-      "song": 483
-    },
-    {
-      "key": 478,
-      "title": "Battle - Champion",
-      "song": 478
-    },
-    {
-      "key": 482,
-      "title": "Battle - Elite Four",
-      "song": 482
-    },
-    {
-      "key": 471,
-      "title": "Battle - Frontier Brain",
-      "song": 471
-    },
-    {
-      "key": 477,
-      "title": "Battle - Gym Leader",
-      "song": 477
-    },
-    {
-      "key": 480,
-      "title": "Battle - Kyogre and Groudon",
-      "song": 480
-    },
-    {
-      "key": 479,
-      "title": "Battle - Legendary Golems",
-      "song": 479
-    },
-    {
-      "key": 472,
-      "title": "Battle - Mew",
-      "song": 472
-    },
-    {
-      "key": 470,
-      "title": "Battle - Rayquaza",
-      "song": 470
-    },
-    {
-      "key": 481,
-      "title": "Battle - Rival",
-      "song": 481
+      "key": 379,
+      "title": "Encounter Girl",
+      "song": 379
     },
     {
       "key": 476,
@@ -107,9 +87,480 @@
       "song": 476
     },
     {
-      "key": 474,
-      "title": "Battle - Wild",
-      "song": 474
+      "key": 412,
+      "title": "Victory Trainer",
+      "song": 412
+    },
+    {
+      "key": 367,
+      "title": "Level Up",
+      "song": 367
+    },
+    {
+      "key": 362,
+      "title": "Petalburg City",
+      "song": 362
+    },
+    {
+      "key": 420,
+      "title": "Follow Me",
+      "song": 420
+    },
+    {
+      "key": 401,
+      "title": "Route 104",
+      "song": 401
+    },
+    {
+      "key": 366,
+      "title": "Petalburg Woods",
+      "song": 366
+    },
+    {
+      "key": 441,
+      "title": "Encounter Magma",
+      "song": 441
+    },
+    {
+      "key": 475,
+      "title": "Battle - Aqua Magma",
+      "song": 475
+    },
+    {
+      "key": 424,
+      "title": "Victory Aqua Magma",
+      "song": 424
+    },
+    {
+      "key": 399,
+      "title": "Rustboro City",
+      "song": 399
+    },
+    {
+      "key": 435,
+      "title": "School",
+      "song": 435
+    },
+    {
+      "key": 431,
+      "title": "Sailing",
+      "song": 431
+    },
+    {
+      "key": 427,
+      "title": "Dewford Town",
+      "song": 427
+    },
+    {
+      "key": 385,
+      "title": "Encounter Swimmer",
+      "song": 385
+    },
+    {
+      "key": 433,
+      "title": "Slateport City",
+      "song": 433
+    },
+    {
+      "key": 375,
+      "title": "Oceanic Museum",
+      "song": 375
+    },
+    {
+      "key": 360,
+      "title": "Route 110",
+      "song": 360
+    },
+    {
+      "key": 403,
+      "title": "Cycling",
+      "song": 403
+    },
+    {
+      "key": 426,
+      "title": "Game Corner",
+      "song": 426
+    },
+    {
+      "key": 390,
+      "title": "Slots Win",
+      "song": 390
+    },
+    {
+      "key": 391,
+      "title": "Too Bad",
+      "song": 391
+    },
+    {
+      "key": 392,
+      "title": "Roulette",
+      "song": 392
+    },
+    {
+      "key": 389,
+      "title": "Slots Jackpot",
+      "song": 389
+    },
+    {
+      "key": 398,
+      "title": "Verdanturf Town",
+      "song": 398
+    },
+    {
+      "key": 418,
+      "title": "Route 113",
+      "song": 418
+    },
+    {
+      "key": 449,
+      "title": "Encounter Twins",
+      "song": 449
+    },
+    {
+      "key": 437,
+      "title": "Fallarbor Town",
+      "song": 437
+    },
+    {
+      "key": 425,
+      "title": "Cable Car",
+      "song": 425
+    },
+    {
+      "key": 406,
+      "title": "Mt. Chimney",
+      "song": 406
+    },
+    {
+      "key": 451,
+      "title": "Encounter Hiker",
+      "song": 451
+    },
+    {
+      "key": 409,
+      "title": "Desert",
+      "song": 409
+    },
+    {
+      "key": 364,
+      "title": "Gym",
+      "song": 364
+    },
+    {
+      "key": 477,
+      "title": "Battle - Gym Leader",
+      "song": 477
+    },
+    {
+      "key": 354,
+      "title": "Victory Gym Leader",
+      "song": 354
+    },
+    {
+      "key": 369,
+      "title": "Obtain Badge",
+      "song": 369
+    },
+    {
+      "key": 372,
+      "title": "Obtained a TM or HM",
+      "song": 372
+    },
+    {
+      "key": 365,
+      "title": "Surf",
+      "song": 365
+    },
+    {
+      "key": 402,
+      "title": "Route 119",
+      "song": 402
+    },
+    {
+      "key": 382,
+      "title": "Fortree City",
+      "song": 382
+    },
+    {
+      "key": 361,
+      "title": "Route 120",
+      "song": 361
+    },
+    {
+      "key": 453,
+      "title": "Encounter Interviewer",
+      "song": 453
+    },
+    {
+      "key": 428,
+      "title": "Safari Zone",
+      "song": 428
+    },
+    {
+      "key": 397,
+      "title": "Encounter Rich",
+      "song": 397
+    },
+    {
+      "key": 408,
+      "title": "Lilycove City",
+      "song": 408
+    },
+    {
+      "key": 373,
+      "title": "Lilycove Museum",
+      "song": 373
+    },
+    {
+      "key": 378,
+      "title": "Move Deleted",
+      "song": 378
+    },
+    {
+      "key": 421,
+      "title": "Encounter Brendan",
+      "song": 421
+    },
+    {
+      "key": 481,
+      "title": "Battle - Rival",
+      "song": 481
+    },
+    {
+      "key": 376,
+      "title": "Evolution Intro",
+      "song": 376
+    },
+    {
+      "key": 377,
+      "title": "Evolution",
+      "song": 377
+    },
+    {
+      "key": 371,
+      "title": "Evolved",
+      "song": 371
+    },
+    {
+      "key": 404,
+      "title": "Poke Mart",
+      "song": 404
+    },
+    {
+      "key": 432,
+      "title": "Mt. Pyre",
+      "song": 432
+    },
+    {
+      "key": 423,
+      "title": "Encounter Suspicious",
+      "song": 423
+    },
+    {
+      "key": 407,
+      "title": "Encounter Female",
+      "song": 407
+    },
+    {
+      "key": 434,
+      "title": "Mt. Pyre Exterior",
+      "song": 434
+    },
+    {
+      "key": 430,
+      "title": "Aqua Magma Hideout",
+      "song": 430
+    },
+    {
+      "key": 370,
+      "title": "Obtain Item",
+      "song": 370
+    },
+    {
+      "key": 419,
+      "title": "Encounter Aqua",
+      "song": 419
+    },
+    {
+      "key": 483,
+      "title": "Battle - Aqua Magma Leader",
+      "song": 483
+    },
+    {
+      "key": 388,
+      "title": "Awaken Legend",
+      "song": 388
+    },
+    {
+      "key": 444,
+      "title": "Weather Groudon",
+      "song": 444
+    },
+    {
+      "key": 443,
+      "title": "Abnormal Weather",
+      "song": 443
+    },
+    {
+      "key": 411,
+      "title": "Underwater",
+      "song": 411
+    },
+    {
+      "key": 445,
+      "title": "Sootopolis City",
+      "song": 445
+    },
+    {
+      "key": 386,
+      "title": "Cave Of Origin",
+      "song": 386
+    },
+    {
+      "key": 480,
+      "title": "Battle - Kyogre and Groudon",
+      "song": 480
+    },
+    {
+      "key": 416,
+      "title": "Encounter Intense",
+      "song": 416
+    },
+    {
+      "key": 422,
+      "title": "Ever Grande",
+      "song": 422
+    },
+    {
+      "key": 387,
+      "title": "Obtain Berry",
+      "song": 387
+    },
+    {
+      "key": 452,
+      "title": "Contest Lobby",
+      "song": 452
+    },
+    {
+      "key": 440,
+      "title": "Contest",
+      "song": 440
+    },
+    {
+      "key": 446,
+      "title": "Contest Results",
+      "song": 446
+    },
+    {
+      "key": 439,
+      "title": "Contest Winner",
+      "song": 439
+    },
+    {
+      "key": 438,
+      "title": "Sealed Chamber",
+      "song": 438
+    },
+    {
+      "key": 479,
+      "title": "Battle - Legendary Golems",
+      "song": 479
+    },
+    {
+      "key": 448,
+      "title": "Trick House",
+      "song": 448
+    },
+    {
+      "key": 381,
+      "title": "Abandoned Ship",
+      "song": 381
+    },
+    {
+      "key": 384,
+      "title": "Battle Tower (Ruby/Sapphire)",
+      "song": 384
+    },
+    {
+      "key": 429,
+      "title": "Victory Road",
+      "song": 429
+    },
+    {
+      "key": 417,
+      "title": "Encounter Cool",
+      "song": 417
+    },
+    {
+      "key": 450,
+      "title": "Encounter Elite Four",
+      "song": 450
+    },
+    {
+      "key": 482,
+      "title": "Battle - Elite Four",
+      "song": 482
+    },
+    {
+      "key": 454,
+      "title": "Encounter Champion",
+      "song": 454
+    },
+    {
+      "key": 478,
+      "title": "Battle - Champion",
+      "song": 478
+    },
+    {
+      "key": 355,
+      "title": "Victory League",
+      "song": 355
+    },
+    {
+      "key": 447,
+      "title": "Hall Of Fame Room",
+      "song": 447
+    },
+    {
+      "key": 436,
+      "title": "Hall Of Fame",
+      "song": 436
+    },
+    {
+      "key": 455,
+      "title": "Credits",
+      "song": 455,
+      "seconds": 360
+    },
+    {
+      "key": 456,
+      "title": "The End",
+      "song": 456
+    },
+    {
+      "key": 460,
+      "title": "Register Match Call",
+      "song": 460
+    },
+    {
+      "key": 464,
+      "title": "Rayquaza Appears",
+      "song": 464
+    },
+    {
+      "key": 470,
+      "title": "Battle - Rayquaza",
+      "song": 470
+    },
+    {
+      "key": 457,
+      "title": "Battle Frontier",
+      "song": 457
+    },
+    {
+      "key": 465,
+      "title": "Battle Tower",
+      "song": 465
     },
     {
       "key": 458,
@@ -127,24 +578,14 @@
       "song": 473
     },
     {
-      "key": 469,
-      "title": "Battle Factory",
-      "song": 469
-    },
-    {
-      "key": 457,
-      "title": "Battle Frontier",
-      "song": 457
-    },
-    {
-      "key": 463,
-      "title": "Battle Palace",
-      "song": 463
-    },
-    {
       "key": 468,
       "title": "Battle Pike",
       "song": 468
+    },
+    {
+      "key": 469,
+      "title": "Battle Factory",
+      "song": 469
     },
     {
       "key": 461,
@@ -157,260 +598,29 @@
       "song": 462
     },
     {
-      "key": 465,
-      "title": "Battle Tower",
-      "song": 465
+      "key": 463,
+      "title": "Battle Palace",
+      "song": 463
     },
     {
-      "key": 384,
-      "title": "Battle Tower (Ruby/Sapphire)",
-      "song": 384
+      "key": 471,
+      "title": "Battle - Frontier Brain",
+      "song": 471
     },
     {
-      "key": 425,
-      "title": "Cable Car",
-      "song": 425
+      "key": 459,
+      "title": "Obtained Battle Points",
+      "song": 459
     },
     {
-      "key": 352,
-      "title": "Caught",
-      "song": 352
+      "key": 466,
+      "title": "Obtain Symbol",
+      "song": 466
     },
     {
-      "key": 386,
-      "title": "Cave Of Origin",
-      "song": 386
-    },
-    {
-      "key": 440,
-      "title": "Contest",
-      "song": 440
-    },
-    {
-      "key": 452,
-      "title": "Contest Lobby",
-      "song": 452
-    },
-    {
-      "key": 446,
-      "title": "Contest Results",
-      "song": 446
-    },
-    {
-      "key": 439,
-      "title": "Contest Winner",
-      "song": 439
-    },
-    {
-      "key": 455,
-      "title": "Credits",
-      "song": 455,
-      "seconds": 360
-    },
-    {
-      "key": 356,
-      "title": "Crystal - Communication Center",
-      "song": 356
-    },
-    {
-      "key": 358,
-      "title": "Crystal - Legendary Beasts",
-      "song": 358
-    },
-    {
-      "key": 403,
-      "title": "Cycling",
-      "song": 403
-    },
-    {
-      "key": 409,
-      "title": "Desert",
-      "song": 409
-    },
-    {
-      "key": 427,
-      "title": "Dewford Town",
-      "song": 427
-    },
-    {
-      "key": 419,
-      "title": "Encounter Aqua",
-      "song": 419
-    },
-    {
-      "key": 421,
-      "title": "Encounter Brendan",
-      "song": 421
-    },
-    {
-      "key": 454,
-      "title": "Encounter Champion",
-      "song": 454
-    },
-    {
-      "key": 417,
-      "title": "Encounter Cool",
-      "song": 417
-    },
-    {
-      "key": 450,
-      "title": "Encounter Elite Four",
-      "song": 450
-    },
-    {
-      "key": 407,
-      "title": "Encounter Female",
-      "song": 407
-    },
-    {
-      "key": 379,
-      "title": "Encounter Girl",
-      "song": 379
-    },
-    {
-      "key": 451,
-      "title": "Encounter Hiker",
-      "song": 451
-    },
-    {
-      "key": 416,
-      "title": "Encounter Intense",
-      "song": 416
-    },
-    {
-      "key": 453,
-      "title": "Encounter Interviewer",
-      "song": 453
-    },
-    {
-      "key": 441,
-      "title": "Encounter Magma",
-      "song": 441
-    },
-    {
-      "key": 380,
-      "title": "Encounter Male",
-      "song": 380
-    },
-    {
-      "key": 415,
-      "title": "Encounter May",
-      "song": 415
-    },
-    {
-      "key": 397,
-      "title": "Encounter Rich",
-      "song": 397
-    },
-    {
-      "key": 423,
-      "title": "Encounter Suspicious",
-      "song": 423
-    },
-    {
-      "key": 385,
-      "title": "Encounter Swimmer",
-      "song": 385
-    },
-    {
-      "key": 449,
-      "title": "Encounter Twins",
-      "song": 449
-    },
-    {
-      "key": 422,
-      "title": "Ever Grande",
-      "song": 422
-    },
-    {
-      "key": 377,
-      "title": "Evolution",
-      "song": 377
-    },
-    {
-      "key": 376,
-      "title": "Evolution Intro",
-      "song": 376
-    },
-    {
-      "key": 371,
-      "title": "Evolved",
-      "song": 371
-    },
-    {
-      "key": 437,
-      "title": "Fallarbor Town",
-      "song": 437
-    },
-    {
-      "key": 420,
-      "title": "Follow Me",
-      "song": 420
-    },
-    {
-      "key": 382,
-      "title": "Fortree City",
-      "song": 382
-    },
-    {
-      "key": 426,
-      "title": "Game Corner",
-      "song": 426
-    },
-    {
-      "key": 364,
-      "title": "Gym",
-      "song": 364
-    },
-    {
-      "key": 436,
-      "title": "Hall Of Fame",
-      "song": 436
-    },
-    {
-      "key": 447,
-      "title": "Hall Of Fame Room",
-      "song": 447
-    },
-    {
-      "key": 368,
-      "title": "Heal",
-      "song": 368
-    },
-    {
-      "key": 410,
-      "title": "Help",
-      "song": 410
-    },
-    {
-      "key": 442,
-      "title": "Intro Battle",
-      "song": 442
-    },
-    {
-      "key": 357,
-      "title": "Johto - Pewter City",
-      "song": 357
-    },
-    {
-      "key": 351,
-      "title": "Johto - Route 38",
-      "song": 351
-    },
-    {
-      "key": 367,
-      "title": "Level Up",
-      "song": 367
-    },
-    {
-      "key": 408,
-      "title": "Lilycove City",
-      "song": 408
-    },
-    {
-      "key": 373,
-      "title": "Lilycove Museum",
-      "song": 373
+      "key": 472,
+      "title": "Battle - Mew",
+      "song": 472
     },
     {
       "key": 393,
@@ -433,244 +643,34 @@
       "song": 396
     },
     {
+      "key": 352,
+      "title": "Caught",
+      "song": 352
+    },
+    {
       "key": 350,
       "title": "Littleroot Town (Test)",
       "song": 350
     },
     {
-      "key": 378,
-      "title": "Move Deleted",
-      "song": 378
+      "key": 351,
+      "title": "Johto - Route 38",
+      "song": 351
     },
     {
-      "key": 406,
-      "title": "Mt. Chimney",
-      "song": 406
+      "key": 356,
+      "title": "Crystal - Communication Center",
+      "song": 356
     },
     {
-      "key": 432,
-      "title": "Mt. Pyre",
-      "song": 432
+      "key": 357,
+      "title": "Johto - Pewter City",
+      "song": 357
     },
     {
-      "key": 434,
-      "title": "Mt. Pyre Exterior",
-      "song": 434
-    },
-    {
-      "key": 369,
-      "title": "Obtain Badge",
-      "song": 369
-    },
-    {
-      "key": 387,
-      "title": "Obtain Berry",
-      "song": 387
-    },
-    {
-      "key": 370,
-      "title": "Obtain Item",
-      "song": 370
-    },
-    {
-      "key": 466,
-      "title": "Obtain Symbol",
-      "song": 466
-    },
-    {
-      "key": 459,
-      "title": "Obtained Battle Points",
-      "song": 459
-    },
-    {
-      "key": 372,
-      "title": "Obtained a TM or HM",
-      "song": 372
-    },
-    {
-      "key": 375,
-      "title": "Oceanic Museum",
-      "song": 375
-    },
-    {
-      "key": 363,
-      "title": "Oldale Town",
-      "song": 363
-    },
-    {
-      "key": 362,
-      "title": "Petalburg City",
-      "song": 362
-    },
-    {
-      "key": 366,
-      "title": "Petalburg Woods",
-      "song": 366
-    },
-    {
-      "key": 404,
-      "title": "Poke Mart",
-      "song": 404
-    },
-    {
-      "key": 400,
-      "title": "Pokemon Center",
-      "song": 400
-    },
-    {
-      "key": 464,
-      "title": "Rayquaza Appears",
-      "song": 464
-    },
-    {
-      "key": 460,
-      "title": "Register Match Call",
-      "song": 460
-    },
-    {
-      "key": 392,
-      "title": "Roulette",
-      "song": 392
-    },
-    {
-      "key": 401,
-      "title": "Route 104",
-      "song": 401
-    },
-    {
-      "key": 360,
-      "title": "Route 110",
-      "song": 360
-    },
-    {
-      "key": 418,
-      "title": "Route 113",
-      "song": 418
-    },
-    {
-      "key": 402,
-      "title": "Route 119",
-      "song": 402
-    },
-    {
-      "key": 361,
-      "title": "Route 120",
-      "song": 361
-    },
-    {
-      "key": 374,
-      "title": "Route 122",
-      "song": 374
-    },
-    {
-      "key": 399,
-      "title": "Rustboro City",
-      "song": 399
-    },
-    {
-      "key": 428,
-      "title": "Safari Zone",
-      "song": 428
-    },
-    {
-      "key": 431,
-      "title": "Sailing",
-      "song": 431
-    },
-    {
-      "key": 435,
-      "title": "School",
-      "song": 435
-    },
-    {
-      "key": 438,
-      "title": "Sealed Chamber",
-      "song": 438
-    },
-    {
-      "key": 433,
-      "title": "Slateport City",
-      "song": 433
-    },
-    {
-      "key": 389,
-      "title": "Slots Jackpot",
-      "song": 389
-    },
-    {
-      "key": 390,
-      "title": "Slots Win",
-      "song": 390
-    },
-    {
-      "key": 445,
-      "title": "Sootopolis City",
-      "song": 445
-    },
-    {
-      "key": 365,
-      "title": "Surf",
-      "song": 365
-    },
-    {
-      "key": 456,
-      "title": "The End",
-      "song": 456
-    },
-    {
-      "key": 391,
-      "title": "Too Bad",
-      "song": 391
-    },
-    {
-      "key": 448,
-      "title": "Trick House",
-      "song": 448
-    },
-    {
-      "key": 411,
-      "title": "Underwater",
-      "song": 411
-    },
-    {
-      "key": 398,
-      "title": "Verdanturf Town",
-      "song": 398
-    },
-    {
-      "key": 424,
-      "title": "Victory Aqua Magma",
-      "song": 424
-    },
-    {
-      "key": 354,
-      "title": "Victory Gym Leader",
-      "song": 354
-    },
-    {
-      "key": 355,
-      "title": "Victory League",
-      "song": 355
-    },
-    {
-      "key": 429,
-      "title": "Victory Road",
-      "song": 429
-    },
-    {
-      "key": 412,
-      "title": "Victory Trainer",
-      "song": 412
-    },
-    {
-      "key": 353,
-      "title": "Victory Wild",
-      "song": 353
-    },
-    {
-      "key": 444,
-      "title": "Weather Groudon",
-      "song": 444
+      "key": 358,
+      "title": "Crystal - Legendary Beasts",
+      "song": 358
     }
   ]
 }

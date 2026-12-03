@@ -11,6 +11,7 @@ import subprocess
 import sys
 import wave
 import zipfile
+from sequence import ending
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
@@ -102,12 +103,14 @@ def label(value, max_length):
 
 def catalog(image, cart, folder):
     albums, tracks, keys = [], [], set()
+    track_names, album_names = [], []
     for path in sorted(folder.glob("*.json")):
         album = json.loads(path.read_text(encoding="utf-8"))
         rows = album["tracks"]
         if not rows:
             raise ValueError(f"{path}: empty album")
         albums.append(f'{{{label(album["title"], 25)}, {len(tracks)}, {len(rows)}}}')
+        album_names.append(album["title"])
         for row in rows:
             key = row["key"]
             if type(key) is not int or not 0 <= key < 2048 or key in keys:
@@ -117,6 +120,7 @@ def catalog(image, cart, folder):
                 raise ValueError(f"{path}: specify one of song or wav")
             if "wav" in row:
                 ptr, frames = append_wave(image, path.parent / row["wav"])
+                mode, ticks = "WAVE", 0
             else:
                 song = row["song"]
                 if type(song) is not int or not 350 <= song <= 558:
@@ -126,12 +130,20 @@ def catalog(image, cart, folder):
                 if not isinstance(seconds, (int, float)) or not 1 <= seconds <= 3600:
                     raise ValueError(f"{path}: seconds must be in the range 1..3600")
                 frames = round(seconds * 16777216 / 280896)
-            tracks.append(f'{{{label(row["title"], 60)}, (void *){ptr:#x}, {key}, {frames}}}')
+                mode, ticks, frames = ending(cart, ptr, frames)
+            tracks.append(f'{{{label(row["title"], 60)}, (void *){ptr:#x}, {key}, {frames}, {ticks}, {mode}}}')
+            track_names.append(row["title"])
     if not tracks:
         raise ValueError("No albums found")
     (BUILD / "counts.h").write_text(f"#define ALBUM_COUNT {len(albums)}\n#define TRACK_COUNT {len(tracks)}\n")
     (BUILD / "catalog.c").write_text('#include "player.h"\nconst Album albums[]={\n'
         + ",\n".join(albums) + "\n};\nconst Track tracks[]={\n" + ",\n".join(tracks) + "\n};\n")
+    with (BUILD / "catalog.c").open("a") as out:
+        for name, names in (("track_alpha", track_names), ("album_alpha", album_names)):
+            ranks = [0]*len(names)
+            for rank, index in enumerate(sorted(range(len(names)), key=lambda i: names[i].casefold())):
+                ranks[index] = rank
+            out.write(f'const uint16_t {name}[] = {{' + ','.join(map(str, ranks)) + '};\n')
     return len(albums), len(tracks)
 
 def main():
@@ -139,6 +151,7 @@ def main():
     parser.add_argument("--emerald", type=Path, required=True, help="English Emerald .gba or .zip")
     parser.add_argument("--arm-bin", type=Path)
     parser.add_argument("--albums", type=Path, default=ROOT / "albums")
+    parser.add_argument("--output", type=Path, default=FINAL)
     args = parser.parse_args()
     cart = read_cart(args.emerald)
     BUILD.mkdir(exist_ok=True)
@@ -147,7 +160,7 @@ def main():
         image[start:end] = cart[start:end]
     counts = catalog(image, cart, args.albums)
     elf, binary = BUILD / "player.elf", BUILD / "player.bin"
-    sources = ["boot.s", "divide.s", "player.c", "display.c", "save.c"]
+    sources = ["boot.s", "divide.s", "player.c", "display.c", "save.c", "seek.c"]
     subprocess.run([compiler("gcc", args.arm_bin), "-mcpu=arm7tdmi", "-mthumb", "-mthumb-interwork",
         "-ffreestanding", "-fno-builtin", "-fno-jump-tables", "-nostdlib", "-Os", "-Wall", "-Wextra", "-Werror",
         "-Isrc", "-Ibuild", "-Tsrc/cart.ld", *["src/"+s for s in sources], "build/catalog.c",
@@ -163,11 +176,12 @@ def main():
     align(image)
     if len(image) > LIMIT:
         raise ValueError("The ROM exceeds 32 MiB")
-    FINAL.parent.mkdir(exist_ok=True)
-    temporary = FINAL.with_suffix(".tmp")
+    final = args.output
+    final.parent.mkdir(parents=True, exist_ok=True)
+    temporary = final.with_suffix(".tmp")
     temporary.write_bytes(image)
-    temporary.replace(FINAL)
-    print(f"{FINAL}\n{counts[0]} albums, {counts[1]} tracks, {len(image):,} bytes")
+    temporary.replace(final)
+    print(f"{final}\n{counts[0]} albums, {counts[1]} tracks, {len(image):,} bytes")
 
 if __name__ == "__main__":
     try:
