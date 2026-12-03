@@ -15,8 +15,8 @@ typedef struct {
 } Track;
 /* 4bpp tile sheets are packed by tools/covers.py. */
 typedef struct {
-    uint16_t sky_palette[16], icon_palette[16], hero_palette[16];
-    uint16_t scene[28*6*16], icon[3*3*16], poses[][64*16];
+    uint16_t icon_palette[16], hero_palette[16];
+    uint16_t icon[3*3*16], poses[2][64*16];
 } Cover;
 enum CoverSlot { RAYQUAZA, CHARIZARD };
 typedef struct {
