@@ -1,5 +1,7 @@
 {
   "title": "Pokemon Emerald",
+  "cover": "rayquaza",
+  "accent": "#78eca0",
   "tracks": [
     {
       "key": 414,

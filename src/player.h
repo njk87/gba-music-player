@@ -13,9 +13,16 @@ typedef struct {
     uint32_t end_tick;
     enum Ending ending;
 } Track;
+/* 4bpp tile sheets are packed by tools/covers.py. */
+typedef struct {
+    uint16_t sky_palette[16], icon_palette[16], hero_palette[16];
+    uint16_t scene[28*6*16], icon[3*3*16], poses[][64*16];
+} Cover;
+enum CoverSlot { RAYQUAZA, CHARIZARD };
 typedef struct {
     const char *title;
-    uint16_t first, count;
+    uint16_t first, count, accent, slot;
+    const Cover *cover;
 } Album;
 extern const Album albums[ALBUM_COUNT];
 extern const Track tracks[TRACK_COUNT];
@@ -45,5 +52,6 @@ extern uint16_t visible_tracks[TRACK_COUNT];
 extern uint16_t visible_albums[ALBUM_COUNT];
 extern int visible_count;
 void display_init(void);
+void cover_frame(void);
 void silent_frame(void);
 void draw(void);

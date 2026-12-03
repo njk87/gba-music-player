@@ -297,6 +297,7 @@ int main(void) {
     for(;;) {
         uint32_t last=vblanks;
         while(vblanks==last) __asm__ volatile("swi 2" ::: "memory");
+        cover_frame();
         unsigned keys=(~REG16(0x04000130))&1023,pressed=keys&~previous;
         if(keys!=previous) held=0;
         else if((keys&(UP|DOWN|LEFT|RIGHT)) && ++held>=18 && (held-18)%4==0)

@@ -64,6 +64,76 @@ static void heading(const char *name) {
 static void handheld(int x,int y,int palette) {
     for(int j=0;j<5;j++) for(int i=0;i<10;i++) put(x+i,y+j,HANDHELD+j*10+i,palette);
 }
+/* The font uses tiles 0..255. Each cover has a panoramic BG sheet and a
+   3x3 party icon. Its moving 64x64 portrait uses independent OBJ VRAM. */
+enum { COVER_TILE=256, SCENE_TILES=28*6, COVER_TILES=SCENE_TILES+9, COVER_PAL=6 };
+static volatile uint16_t *const bg_palette=(volatile uint16_t *)0x05000000;
+static volatile uint16_t *const objects=(volatile uint16_t *)0x07000000;
+static const Album *playing_album, *stage;
+static int stage_x,stage_y,stage_width;
+
+static void copy_art(volatile uint16_t *to,const uint16_t *from,unsigned count) {
+    while(count--) *to++=*from++;
+}
+static void load_art(void) {
+    volatile uint16_t *tiles=(volatile uint16_t *)0x06000000;
+    volatile uint16_t *obj_tiles=(volatile uint16_t *)0x06010000;
+    volatile uint16_t *obj_palette=(volatile uint16_t *)0x05000200;
+    for(int i=0;i<ALBUM_COUNT;i++) {
+        const Album *album=&albums[i];
+        const Cover *art=album->cover;
+        if(!art) continue;
+        unsigned slot=album->slot;
+        unsigned tile=COVER_TILE+slot*COVER_TILES;
+        unsigned pal=COVER_PAL+slot*2;
+        copy_art(tiles+16*tile,art->scene,16*SCENE_TILES);
+        copy_art(tiles+16*(tile+SCENE_TILES),art->icon,16*9);
+        copy_art(bg_palette+16*pal,art->sky_palette,16);
+        copy_art(bg_palette+16*(pal+1),art->icon_palette,16);
+        copy_art(obj_palette+16*slot,art->hero_palette,16);
+        for(unsigned f=0;f<(slot==CHARIZARD?2u:1u);f++)
+            copy_art(obj_tiles+(slot*2+f)*1024,art->poses[f],1024);
+    }
+    for(int i=0;i<128;i++) objects[4*i]=0x0200;
+    REG16(0x04000048)=0x11; /* BG0 and OBJ inside the cover */
+    REG16(0x0400004a)=0x01; /* BG0 only outside */
+}
+static void scene(int x,int y,int width,const Album *album) {
+    if(!album || !album->cover) {
+        handheld(x+(width-10)/2,y+1,MINT);
+        return;
+    }
+    stage=album;
+    stage_x=x*8; stage_y=y*8; stage_width=width*8;
+    int tile=COVER_TILE+album->slot*COVER_TILES+(28-width)/2;
+    int pal=COVER_PAL+album->slot*2;
+    for(int j=0;j<6;j++) for(int i=0;i<width;i++) put(x+i,y+j,tile+j*28+i,pal);
+}
+void cover_frame(void) {
+    if(!stage) { objects[0]=0x0200; return; }
+    static const int8_t wave[]={0,1,1,2,2,2,1,1,0,-1,-1,-2,-2,-2,-1,-1};
+    unsigned t=player.elapsed,slot=stage->slot;
+    int x=stage_x+(stage_width-64)/2;
+    if(slot==RAYQUAZA && stage_width==224) {
+        x=stage_x+224-(int)((t*2/3+144)%288);
+    } else {
+        int phase=(t+(slot==CHARIZARD?54:0))%216;
+        int triangle=phase<108?phase:216-phase;
+        x+=(triangle-54)*(stage_width==224?14:6)/54;
+    }
+    int y=stage_y-8+wave[(t/5)%16];
+    unsigned pose=slot==CHARIZARD ? (t/18)%2 : 0;
+    REG16(0x04000040)=(stage_x<<8)|(stage_x+stage_width);
+    REG16(0x04000044)=(stage_y<<8)|(stage_y+48);
+    objects[1]=0xc000|(x&511);
+    objects[2]=(slot<<12)|(slot*128+pose*64);
+    objects[0]=y&255;
+}
+static void album_icon(int x,int y,const Album *album) {
+    int tile=COVER_TILE+album->slot*COVER_TILES+SCENE_TILES;
+    int pal=COVER_PAL+album->slot*2+1;
+    for(int j=0;j<3;j++) for(int i=0;i<3;i++) put(x+i,y+j,tile+3*j+i,pal);
+}
 static void song_text(int x,int y,int width,int pal) {
     const char *name=tracks[player.current].title;
     int n=length(name);
@@ -107,7 +177,7 @@ static void title_lines(const char *title) {
 }
 static void home(void) {
     heading("MUSIC LIBRARY");
-    handheld(1,3,MINT);
+    scene(1,2,10,playing_album);
     if(player.current>=0) {
         write_text(12,3,player.paused?"PAUSED":"NOW PLAYING",MINT,16);
         song_text(12,5,17,INK);
@@ -125,9 +195,16 @@ static void album_list(void) {
     for(int i=first;i<ALBUM_COUNT && i<first+4;i++) {
         int y=4+(i-first)*3;
         const Album *album=&albums[visible_albums[i]];
-        row(y,i==player.album,album->title,0);
+        if(album->cover) {
+            album_icon(1,y-1,album);
+            int p=i==player.album?SELECTED:INK;
+            for(int x=4;x<30;x++) put(x,y,' ',p);
+            if(i==player.album) put(4,y,TRIANGLE,p);
+            write_text(5,y,album->title,p,25);
+        } else row(y,i==player.album,album->title,0);
         char count[12];number(count,album->count);
-        write_text(3,y+1,count,MINT,5);write_text(4+length(count),y+1,"tracks",DIM,6);
+        int left=album->cover?5:3;
+        write_text(left,y+1,count,MINT,5);write_text(left+1+length(count),y+1,"tracks",DIM,6);
     }
     center(16,"A Open   START Shuffle  B Back",DIM);
     playback_bar();
@@ -159,11 +236,10 @@ static void listing(void) {
 static void now_playing(void) {
     heading(player.seeking?"SEEKING":player.paused?"PAUSED":player.shuffle?"SHUFFLE PLAY":"NOW PLAYING");
     if(liked(tracks[player.current].key)) put(25,0,HEART,MINT);
-    int album=0;while(album+1<ALBUM_COUNT && albums[album+1].first<=player.current) album++;
-    handheld(10,3,album%2?GOLD:MINT);
+    scene(1,2,28,playing_album);
     const Track *t=&tracks[player.current];
     title_lines(t->title);
-    center(12,albums[album].title,DIM);
+    center(12,playing_album->title,DIM);
     unsigned filled=player.elapsed*26/t->frames;
     for(unsigned i=0;i<26;i++) put(2+i,14,i<filled?BAR_ON:BAR_OFF,i<filled?MINT:DIM);
     char elapsed[12];clock_text(elapsed,player.elapsed);
@@ -174,6 +250,19 @@ static void now_playing(void) {
     center(19,"SELECT Like      B Back",DIM);
 }
 void draw(void) {
+    playing_album=0;
+    stage=0;
+    if(player.current>=0) {
+        int i=0;
+        while(i+1<ALBUM_COUNT && albums[i+1].first<=player.current) i++;
+        playing_album=&albums[i];
+    }
+    const Album *theme=playing_album;
+    if(!theme && player.screen==ALBUM_LIST) theme=&albums[visible_albums[player.album]];
+    if(!theme && player.screen==TRACK_LIST && player.collection>=0) theme=&albums[player.collection];
+    uint16_t accent=theme?theme->accent:0x4ff2;
+    bg_palette[16*MINT+1]=accent;
+    bg_palette[16*SELECTED+2]=accent;
     for(int y=0;y<20;y++) for(int x=0;x<32;x++) map[y][x]=' ';
     switch(player.screen) {
         case HOME:home();break;case ALBUM_LIST:album_list();break;
@@ -252,6 +341,7 @@ void display_init(void) {
         }
         *v++=bits;
     }
+    load_art();
     REG16(0x04000008)=31<<8;
-    REG16(0x04000000)=0x100;
+    REG16(0x04000000)=0x3140; /* BG0, 1D OBJ tiles and window 0 */
 }

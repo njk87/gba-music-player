@@ -1,5 +1,7 @@
 {
   "title": "Pokemon FireRed/LeafGreen",
+  "cover": "charizard",
+  "accent": "#ff6259",
   "tracks": [
     {
       "key": 533,

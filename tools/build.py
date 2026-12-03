@@ -12,6 +12,7 @@ import sys
 import wave
 import zipfile
 from sequence import ending
+from covers import COVERS, make_cover, rgb15
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
@@ -104,12 +105,27 @@ def label(value, max_length):
 def catalog(image, cart, folder):
     albums, tracks, keys = [], [], set()
     track_names, album_names = [], []
+    cover_addresses = {}
     for path in sorted(folder.glob("*.json")):
         album = json.loads(path.read_text(encoding="utf-8"))
         rows = album["tracks"]
         if not rows:
             raise ValueError(f"{path}: empty album")
-        albums.append(f'{{{label(album["title"], 25)}, {len(tracks)}, {len(rows)}}}')
+        cover, address = album.get("cover"), 0
+        if cover is not None:
+            if cover not in COVERS:
+                raise ValueError(f"{path}: unknown cover {cover!r}")
+            if cover not in cover_addresses:
+                align(image)
+                cover_addresses[cover] = BASE + len(image)
+                image.extend(make_cover(cart, cover))
+            address = cover_addresses[cover]
+        accent = album.get("accent", "#90fc98")
+        if not isinstance(accent, str) or len(accent)!=7 or not accent.startswith("#"):
+            raise ValueError(f"{path}: use #RRGGBB for the album accent")
+        slot = COVERS.index(cover) if cover else 0
+        albums.append(f'{{{label(album["title"], 25)}, {len(tracks)}, {len(rows)}, '
+                      f'{rgb15(accent[1:])}, {slot}, (const Cover *){address:#x}}}')
         album_names.append(album["title"])
         for row in rows:
             key = row["key"]
