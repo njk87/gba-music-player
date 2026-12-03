@@ -199,6 +199,8 @@ static void controls(unsigned keys) {
         } else if(player.screen==ALBUM_LIST) {
             player.album_sort=(player.album_sort+1)%3;
             refresh_albums();
+        } else if(player.current>=0 && (player.screen==HOME || player.screen==NOW)) {
+            player.shiny=!player.shiny;
         }
         return;
     }
