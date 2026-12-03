@@ -105,7 +105,8 @@ void cover_frame(void) {
     if(!stage) { objects[0]=0x0200; return; }
     unsigned t=player.elapsed,slot=stage->slot;
     static const int8_t hover[]={0,1,0,-1};
-    unsigned pose=t%144>=120;
+    enum { rest_frames=120, alternate_frames=48 };
+    unsigned pose=t%(rest_frames+alternate_frames)>=rest_frames;
     objects[1]=0xc000|(stage_x&511);
     objects[2]=(slot<<12)|(slot*128+pose*64);
     objects[0]=(stage_y+hover[(t/24)%4])&255;
