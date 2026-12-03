@@ -29,6 +29,10 @@ static void mix_input_timing(void) {
     random_state ^= vblanks * 2654435761u;
     if(!random_state) random_state=1;
 }
+static void roll_shiny(void) {
+    mix_input_timing();
+    player.shiny=random_below(100)==0;
+}
 static int collect(int source,uint16_t *out) {
     int start=0,end=TRACK_COUNT,n=0;
     if(source>=0) {
@@ -108,7 +112,9 @@ static void restart_audio(void) {
 static void start_track(void) {
     unmute();
     player.seeking=false;
-    player.current=queue[player.position];
+    int track=queue[player.position];
+    if(track!=player.current) roll_shiny();
+    player.current=track;
     restart_audio();
     if(!remember_play(tracks[player.current].key)) {
         player.save_failed=true;
@@ -312,13 +318,8 @@ int main(void) {
         previous=keys;
         if(pressed) {
             enum Screen before=player.screen;
-            bool had_song=player.current>=0;
             controls(pressed);
-            bool first_portrait=player.screen==HOME && !had_song && player.current>=0;
-            if((before!=player.screen && player.screen!=TRACK_LIST) || first_portrait) {
-                mix_input_timing();
-                player.shiny=random_below(100)==0;
-            }
+            if(before!=player.screen && player.screen!=TRACK_LIST) roll_shiny();
         }
         bool refresh=pressed!=0;
         if(player.seeking) {
