@@ -13,12 +13,16 @@ typedef struct {
     uint32_t end_tick;
     enum Ending ending;
 } Track;
-/* 4bpp tile sheets are packed by tools/covers.py. */
+/* Binary layout of the 4bpp artwork in assets/covers. */
 typedef struct {
     uint16_t icon_palette[2][16], hero_palette[2][16];
     uint16_t icon[3*3*16], poses[2][64*16];
-    uint16_t alternate_icon[]; /* Optional second walking frame. */
 } Cover;
+typedef struct {
+    Cover base;
+    uint16_t alternate_icons[2][3*3*16], third_pose[64*16];
+} SeatedCover;
+enum { SEATED_POSE_FRAMES=24 };
 enum CoverSlot { RAYQUAZA, CHARIZARD, LUCAS };
 extern volatile uint32_t vblanks;
 typedef struct {

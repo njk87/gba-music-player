@@ -65,7 +65,7 @@ static void handheld(int x,int y,int palette) {
     for(int j=0;j<5;j++) for(int i=0;i<10;i++) put(x+i,y+j,HANDHELD+j*10+i,palette);
 }
 /* Party icons follow the font in BG VRAM. Portraits use OBJ VRAM. */
-enum { COVER_TILE=256, ICON_TILES=9, COVER_PAL=6 };
+enum { COVER_TILE=256, ICON_TILES=9, COVER_PAL=6, POSES_PER_SLOT=3 };
 static volatile uint16_t *const bg_palette=(volatile uint16_t *)0x05000000;
 static volatile uint16_t *const objects=(volatile uint16_t *)0x07000000;
 static const Album *playing_album, *stage;
@@ -83,17 +83,22 @@ static void load_art(void) {
         const Cover *art=album->cover;
         if(!art) continue;
         unsigned slot=album->slot;
-        unsigned tile=COVER_TILE+slot*2*ICON_TILES;
+        unsigned first_pose=slot*POSES_PER_SLOT;
+        unsigned tile=COVER_TILE+first_pose*ICON_TILES;
         copy_art(tiles+16*tile,art->icon,16*ICON_TILES);
-        if(slot==LUCAS)
-            copy_art(tiles+16*(tile+ICON_TILES),art->alternate_icon,16*ICON_TILES);
+        if(slot==LUCAS) {
+            const SeatedCover *seated=(const SeatedCover *)art;
+            for(unsigned f=0;f<2;f++)
+                copy_art(tiles+16*(tile+(f+1)*ICON_TILES),seated->alternate_icons[f],16*ICON_TILES);
+            copy_art(obj_tiles+(first_pose+2)*1024,seated->third_pose,1024);
+        }
         for(unsigned variant=0;variant<2;variant++) {
             unsigned bank=2*slot+variant;
             copy_art(bg_palette+16*(COVER_PAL+bank),art->icon_palette[variant],16);
             copy_art(obj_palette+16*bank,art->hero_palette[variant],16);
         }
         for(unsigned f=0;f<2;f++)
-            copy_art(obj_tiles+(slot*2+f)*1024,art->poses[f],1024);
+            copy_art(obj_tiles+(first_pose+f)*1024,art->poses[f],1024);
     }
     for(int i=0;i<128;i++) objects[4*i]=0x0200;
 }
@@ -106,6 +111,10 @@ static void portrait(int x,int y,int width,const Album *album) {
     stage_x=x*8+(width*8-64)/2;
     stage_y=y*8-8;
 }
+static unsigned seated_pose(unsigned frames) {
+    static const uint8_t poses[]={0,1,0,2};
+    return poses[(frames/SEATED_POSE_FRAMES)%4];
+}
 void cover_frame(void) {
     if(!stage) { objects[0]=0x0200; return; }
     unsigned t=player.elapsed,slot=stage->slot;
@@ -113,15 +122,15 @@ void cover_frame(void) {
     enum { rest_frames=120, alternate_frames=48 };
     unsigned pose=t%(rest_frames+alternate_frames)>=rest_frames;
     int y=stage_y;
-    if(slot==LUCAS) pose=(t/16)&1;
+    if(slot==LUCAS) pose=seated_pose(t);
     else y+=hover[(t/24)%4];
     objects[1]=0xc000|(stage_x&511);
-    objects[2]=((2*slot+player.shiny)<<12)|(slot*128+pose*64);
+    objects[2]=((2*slot+player.shiny)<<12)|((slot*POSES_PER_SLOT+pose)*64);
     objects[0]=y&255;
 }
 static void album_icon(int x,int y,const Album *album) {
-    int pose=album->slot==LUCAS ? (vblanks/16)&1 : 0;
-    int tile=COVER_TILE+(2*album->slot+pose)*ICON_TILES;
+    int pose=album->slot==LUCAS ? seated_pose(vblanks) : 0;
+    int tile=COVER_TILE+(POSES_PER_SLOT*album->slot+pose)*ICON_TILES;
     int pal=COVER_PAL+2*album->slot+player.shiny;
     for(int j=0;j<3;j++) for(int i=0;i<3;i++) put(x+i,y+j,tile+3*j+i,pal);
 }
