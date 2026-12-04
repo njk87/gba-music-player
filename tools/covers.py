@@ -1,6 +1,6 @@
 """Album palette slots and GBA color encoding."""
 
-COVERS = ("rayquaza", "charizard")
+COVERS = ("rayquaza", "charizard", "lucas")
 
 
 def rgb15(hexcolor):

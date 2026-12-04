@@ -83,8 +83,10 @@ static void load_art(void) {
         const Cover *art=album->cover;
         if(!art) continue;
         unsigned slot=album->slot;
-        unsigned tile=COVER_TILE+slot*ICON_TILES;
+        unsigned tile=COVER_TILE+slot*2*ICON_TILES;
         copy_art(tiles+16*tile,art->icon,16*ICON_TILES);
+        if(slot==LUCAS)
+            copy_art(tiles+16*(tile+ICON_TILES),art->alternate_icon,16*ICON_TILES);
         for(unsigned variant=0;variant<2;variant++) {
             unsigned bank=2*slot+variant;
             copy_art(bg_palette+16*(COVER_PAL+bank),art->icon_palette[variant],16);
@@ -110,12 +112,16 @@ void cover_frame(void) {
     static const int8_t hover[]={0,1,0,-1};
     enum { rest_frames=120, alternate_frames=48 };
     unsigned pose=t%(rest_frames+alternate_frames)>=rest_frames;
+    int y=stage_y;
+    if(slot==LUCAS) pose=(t/16)&1;
+    else y+=hover[(t/24)%4];
     objects[1]=0xc000|(stage_x&511);
     objects[2]=((2*slot+player.shiny)<<12)|(slot*128+pose*64);
-    objects[0]=(stage_y+hover[(t/24)%4])&255;
+    objects[0]=y&255;
 }
 static void album_icon(int x,int y,const Album *album) {
-    int tile=COVER_TILE+album->slot*ICON_TILES;
+    int pose=album->slot==LUCAS ? (vblanks/16)&1 : 0;
+    int tile=COVER_TILE+(2*album->slot+pose)*ICON_TILES;
     int pal=COVER_PAL+2*album->slot+player.shiny;
     for(int j=0;j<3;j++) for(int i=0;i<3;i++) put(x+i,y+j,tile+3*j+i,pal);
 }

@@ -17,8 +17,10 @@ typedef struct {
 typedef struct {
     uint16_t icon_palette[2][16], hero_palette[2][16];
     uint16_t icon[3*3*16], poses[2][64*16];
+    uint16_t alternate_icon[]; /* Optional second walking frame. */
 } Cover;
-enum CoverSlot { RAYQUAZA, CHARIZARD };
+enum CoverSlot { RAYQUAZA, CHARIZARD, LUCAS };
+extern volatile uint32_t vblanks;
 typedef struct {
     const char *title;
     uint16_t first, count, accent, slot;

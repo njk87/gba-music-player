@@ -33,16 +33,43 @@ def audio_image():
             raise ValueError(f"Audio segments overlap at {name}")
         image.extend(b"\xff" * (offset - len(image)))
         image.extend((ASSETS / "audio" / (name + ".bin")).read_bytes())
+    # The original BGM work area holds ten sequencer channels. Give it a
+    # separate 16 x 80-byte area in free IWRAM for larger scores (Mother 3 #119).
+    struct.pack_into("<IH", image, 0x6b49c0+4, 0x03000800, 16)
     return image
 
 def manifests(folder):
     return sorted([*folder.glob("*.json"), *folder.glob("*/album.json")],
                   key=lambda path: path.relative_to(folder).as_posix())
 
-def append_sequence(image, path):
+def relocate(data, offsets, origin, path):
+    for at, in struct.iter_unpack("<I", offsets):
+        if at+4 > len(data):
+            raise ValueError(f"{path}: relocation outside asset")
+        target, = struct.unpack_from("<I", data, at)
+        if target >= len(data):
+            raise ValueError(f"{path}: pointer outside asset")
+        struct.pack_into("<I", data, at, origin+target)
+
+def append_bank(image, path):
     raw = path.read_bytes()
-    if len(raw) < 12 or raw[:4] != b"M4S1":
-        raise ValueError(f"{path}: invalid M4S1 sequence")
+    if len(raw) < 8 or raw[:4] != b"M4B1":
+        raise ValueError(f"{path}: invalid instrument bank")
+    count, = struct.unpack_from("<I", raw, 4)
+    begin = 8 + 4*count
+    if begin >= len(raw):
+        raise ValueError(f"{path}: incomplete instrument bank")
+    align(image)
+    origin = BASE + len(image)
+    bank = bytearray(raw[begin:])
+    relocate(bank, raw[8:begin], origin, path)
+    image.extend(bank)
+    return origin, len(bank)
+
+def append_sequence(image, path, bank=None):
+    raw = path.read_bytes()
+    if len(raw) < 12 or raw[:4] not in (b"M4S1", b"M4S2"):
+        raise ValueError(f"{path}: invalid music sequence")
     header, count = struct.unpack_from("<II", raw, 4)
     begin = 12 + 4*count
     score = bytearray(raw[begin:])
@@ -50,13 +77,12 @@ def append_sequence(image, path):
         raise ValueError(f"{path}: invalid song header")
     align(image)
     origin = BASE + len(image)
-    for at, in struct.iter_unpack("<I", raw[12:begin]):
-        if at+4 > len(score):
-            raise ValueError(f"{path}: relocation outside score")
-        target, = struct.unpack_from("<I", score, at)
-        if target >= len(score):
-            raise ValueError(f"{path}: pointer outside score")
-        struct.pack_into("<I", score, at, origin+target)
+    relocate(score, raw[12:begin], origin, path)
+    if raw[:4] == b"M4S2":
+        offset, = struct.unpack_from("<I", score, header+4)
+        if bank is None or offset+12 > bank[1]:
+            raise ValueError(f"{path}: missing or incompatible album instrument bank")
+        struct.pack_into("<I", score, header+4, bank[0]+offset)
     image.extend(score)
     return origin+header
 
@@ -113,10 +139,10 @@ def append_wave(image, path):
 def label(value, max_length):
     if not isinstance(value, str) or not value.strip() or len(value) > max_length:
         raise ValueError(f"Use a display title of 1 to {max_length} characters: {value!r}")
-    extra = set(value) - set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:-/+'()!?#&[]<>*=_%")
+    extra = set(value) - set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:-/+'()!?#&[]<>*=_%♪")
     if extra:
         raise ValueError(f"Unsupported display characters {extra} in {value!r}")
-    return json.dumps(value)
+    return json.dumps(value).replace(r"\u266a", r"\205")  # NOTE font tile
 
 def catalog(image, folder):
     albums, tracks, keys = [], [], set()
@@ -125,6 +151,7 @@ def catalog(image, folder):
     for path in manifests(folder):
         album = json.loads(path.read_text(encoding="utf-8"))
         rows = album["tracks"]
+        bank = append_bank(image, path.parent / album["bank"]) if "bank" in album else None
         if not rows:
             raise ValueError(f"{path}: empty album")
         cover, address = album.get("cover"), 0
@@ -165,7 +192,7 @@ def catalog(image, folder):
                     if len(matches) != 1:
                         raise ValueError(f"{path}: cannot resolve legacy song number {song}")
                     source = matches[0]
-                ptr = append_sequence(image, source)
+                ptr = append_sequence(image, source, bank)
                 seconds = row.get("seconds", 120)
                 if not isinstance(seconds, (int, float)) or not 1 <= seconds <= 3600:
                     raise ValueError(f"{path}: seconds must be in the range 1..3600")

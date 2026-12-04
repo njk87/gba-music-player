@@ -31,7 +31,7 @@ def import_tracks(title, source, directory):
     files = sorted((p for p in source.iterdir() if p.is_file() and
                     p.suffix.lower() in (".wav", ".m4seq")), key=lambda p: p.name.casefold())
     if not files:
-        raise ValueError("No WAV or M4S1 sequence files in that folder")
+        raise ValueError("No WAV or .m4seq files in that folder")
     indexed = {str(row.get("wav", row.get("sequence", ""))).casefold() for row in album["tracks"]}
     free = iter(i for i in range(2048) if i not in used)
     with TemporaryDirectory(dir=directory) as tmp:
