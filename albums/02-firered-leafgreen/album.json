@@ -6,378 +6,378 @@
     {
       "key": 533,
       "title": "Game Freak",
-      "song": 533
+      "sequence": "tracks/533-game-freak.m4seq"
     },
     {
       "key": 489,
       "title": "Opening Battle",
-      "song": 489
+      "sequence": "tracks/489-opening-battle.m4seq"
     },
     {
       "key": 490,
       "title": "Title Screen",
-      "song": 490
+      "sequence": "tracks/490-title-screen.m4seq"
     },
     {
       "key": 535,
       "title": "New Game - Instructions",
-      "song": 535
+      "sequence": "tracks/535-new-game-instructions.m4seq"
     },
     {
       "key": 536,
       "title": "New Game Intro",
-      "song": 536
+      "sequence": "tracks/536-new-game-intro.m4seq"
     },
     {
       "key": 537,
       "title": "New Game Exit",
-      "song": 537
+      "sequence": "tracks/537-new-game-exit.m4seq"
     },
     {
       "key": 512,
       "title": "Pallet Town",
-      "song": 512
+      "sequence": "tracks/512-pallet-town.m4seq"
     },
     {
       "key": 514,
       "title": "Professor Oak",
-      "song": 514
+      "sequence": "tracks/514-professor-oak.m4seq"
     },
     {
       "key": 513,
       "title": "Professor Oak's Lab",
-      "song": 513
+      "sequence": "tracks/513-professor-oak-s-lab.m4seq"
     },
     {
       "key": 531,
       "title": "Caught Intro",
-      "song": 531
+      "sequence": "tracks/531-caught-intro.m4seq"
     },
     {
       "key": 527,
       "title": "Encounter Rival",
-      "song": 527
+      "sequence": "tracks/527-encounter-rival.m4seq"
     },
     {
       "key": 509,
       "title": "Battle - Trainer",
-      "song": 509
+      "sequence": "tracks/509-battle-trainer.m4seq"
     },
     {
       "key": 522,
       "title": "Victory Trainer",
-      "song": 522
+      "sequence": "tracks/522-victory-trainer.m4seq"
     },
     {
       "key": 528,
       "title": "Rival Exit",
-      "song": 528
+      "sequence": "tracks/528-rival-exit.m4seq"
     },
     {
       "key": 503,
       "title": "Route 1",
-      "song": 503
+      "sequence": "tracks/503-route-1.m4seq"
     },
     {
       "key": 526,
       "title": "Pewter City",
-      "song": 526
+      "sequence": "tracks/526-pewter-city.m4seq"
     },
     {
       "key": 558,
       "title": "Teachy TV Menu",
-      "song": 558
+      "sequence": "tracks/558-teachy-tv-menu.m4seq"
     },
     {
       "key": 499,
       "title": "Viridian Forest",
-      "song": 499
+      "sequence": "tracks/499-viridian-forest.m4seq"
     },
     {
       "key": 510,
       "title": "Battle - Wild",
-      "song": 510
+      "sequence": "tracks/510-battle-wild.m4seq"
     },
     {
       "key": 523,
       "title": "Victory Wild",
-      "song": 523
+      "sequence": "tracks/523-victory-wild.m4seq"
     },
     {
       "key": 497,
       "title": "Encounter Boy",
-      "song": 497
+      "sequence": "tracks/497-encounter-boy.m4seq"
     },
     {
       "key": 515,
       "title": "Pokemon Center",
-      "song": 515
+      "sequence": "tracks/515-pokemon-center.m4seq"
     },
     {
       "key": 488,
       "title": "Jigglypuff",
-      "song": 488
+      "sequence": "tracks/488-jigglypuff.m4seq"
     },
     {
       "key": 493,
       "title": "Heal",
-      "song": 493
+      "sequence": "tracks/493-heal.m4seq"
     },
     {
       "key": 484,
       "title": "Follow Me",
-      "song": 484
+      "sequence": "tracks/484-follow-me.m4seq"
     },
     {
       "key": 487,
       "title": "Gym",
-      "song": 487
+      "sequence": "tracks/487-gym.m4seq"
     },
     {
       "key": 554,
       "title": "Encounter Gym Leader",
-      "song": 554
+      "sequence": "tracks/554-encounter-gym-leader.m4seq"
     },
     {
       "key": 508,
       "title": "Battle - Gym Leader",
-      "song": 508
+      "sequence": "tracks/508-battle-gym-leader.m4seq"
     },
     {
       "key": 524,
       "title": "Victory Gym Leader",
-      "song": 524
+      "sequence": "tracks/524-victory-gym-leader.m4seq"
     },
     {
       "key": 505,
       "title": "Route 3",
-      "song": 505
+      "sequence": "tracks/505-route-3.m4seq"
     },
     {
       "key": 496,
       "title": "Encounter Girl",
-      "song": 496
+      "sequence": "tracks/496-encounter-girl.m4seq"
     },
     {
       "key": 500,
       "title": "Mt. Moon",
-      "song": 500
+      "sequence": "tracks/500-mt-moon.m4seq"
     },
     {
       "key": 525,
       "title": "Vermilion City",
-      "song": 525
+      "sequence": "tracks/525-vermilion-city.m4seq"
     },
     {
       "key": 516,
       "title": "S.S. Anne",
-      "song": 516
+      "sequence": "tracks/516-s-s-anne.m4seq"
     },
     {
       "key": 494,
       "title": "Cycling",
-      "song": 494
+      "sequence": "tracks/494-cycling.m4seq"
     },
     {
       "key": 492,
       "title": "Lavender Town",
-      "song": 492
+      "sequence": "tracks/492-lavender-town.m4seq"
     },
     {
       "key": 518,
       "title": "Pokemon Tower",
-      "song": 518
+      "sequence": "tracks/518-pokemon-tower.m4seq"
     },
     {
       "key": 521,
       "title": "Celadon City",
-      "song": 521
+      "sequence": "tracks/521-celadon-city.m4seq"
     },
     {
       "key": 485,
       "title": "Game Corner",
-      "song": 485
+      "sequence": "tracks/485-game-corner.m4seq"
     },
     {
       "key": 532,
       "title": "Photo",
-      "song": 532
+      "sequence": "tracks/532-photo.m4seq"
     },
     {
       "key": 486,
       "title": "Rocket Hideout",
-      "song": 486
+      "sequence": "tracks/486-rocket-hideout.m4seq"
     },
     {
       "key": 495,
       "title": "Encounter Rocket",
-      "song": 495
+      "sequence": "tracks/495-encounter-rocket.m4seq"
     },
     {
       "key": 519,
       "title": "Silph Co.",
-      "song": 519
+      "sequence": "tracks/519-silph-co.m4seq"
     },
     {
       "key": 506,
       "title": "Route 11",
-      "song": 506
+      "sequence": "tracks/506-route-11.m4seq"
     },
     {
       "key": 550,
       "title": "Poke Flute",
-      "song": 550
+      "sequence": "tracks/550-poke-flute.m4seq"
     },
     {
       "key": 520,
       "title": "Fuchsia City",
-      "song": 520
+      "sequence": "tracks/520-fuchsia-city.m4seq"
     },
     {
       "key": 517,
       "title": "Surf",
-      "song": 517
+      "sequence": "tracks/517-surf.m4seq"
     },
     {
       "key": 553,
       "title": "Battle - Legendary Bird",
-      "song": 553
+      "sequence": "tracks/553-battle-legendary-bird.m4seq"
     },
     {
       "key": 534,
       "title": "Caught",
-      "song": 534
+      "sequence": "tracks/534-caught.m4seq"
     },
     {
       "key": 491,
       "title": "Cinnabar Island",
-      "song": 491
+      "sequence": "tracks/491-cinnabar-island.m4seq"
     },
     {
       "key": 501,
       "title": "Pokemon Mansion",
-      "song": 501
+      "sequence": "tracks/501-pokemon-mansion.m4seq"
     },
     {
       "key": 540,
       "title": "Pokemon Network Center",
-      "song": 540
+      "sequence": "tracks/540-pokemon-network-center.m4seq"
     },
     {
       "key": 529,
       "title": "Pokedex Rating",
-      "song": 529
+      "sequence": "tracks/529-pokedex-rating.m4seq"
     },
     {
       "key": 548,
       "title": "Sevii Islands 4-5",
-      "song": 548
+      "sequence": "tracks/548-sevii-islands-4-5.m4seq"
     },
     {
       "key": 538,
       "title": "Pokemon Jump",
-      "song": 538
+      "sequence": "tracks/538-pokemon-jump.m4seq"
     },
     {
       "key": 542,
       "title": "Berry Pick",
-      "song": 542
+      "sequence": "tracks/542-berry-pick.m4seq"
     },
     {
       "key": 545,
       "title": "Sevii Route",
-      "song": 545
+      "sequence": "tracks/545-sevii-route.m4seq"
     },
     {
       "key": 549,
       "title": "Sevii Islands 6-7",
-      "song": 549
+      "sequence": "tracks/549-sevii-islands-6-7.m4seq"
     },
     {
       "key": 539,
       "title": "Union Room",
-      "song": 539
+      "sequence": "tracks/539-union-room.m4seq"
     },
     {
       "key": 541,
       "title": "Mystery Gift",
-      "song": 541
+      "sequence": "tracks/541-mystery-gift.m4seq"
     },
     {
       "key": 530,
       "title": "Obtain Key Item",
-      "song": 530
+      "sequence": "tracks/530-obtain-key-item.m4seq"
     },
     {
       "key": 552,
       "title": "Battle - Mewtwo",
-      "song": 552
+      "sequence": "tracks/552-battle-mewtwo.m4seq"
     },
     {
       "key": 507,
       "title": "Victory Road",
-      "song": 507
+      "sequence": "tracks/507-victory-road.m4seq"
     },
     {
       "key": 511,
       "title": "Battle - Champion",
-      "song": 511
+      "sequence": "tracks/511-battle-champion.m4seq"
     },
     {
       "key": 557,
       "title": "Pallet Town (Reprise)",
-      "song": 557
+      "sequence": "tracks/557-pallet-town-reprise.m4seq"
     },
     {
       "key": 498,
       "title": "Hall Of Fame",
-      "song": 498
+      "sequence": "tracks/498-hall-of-fame.m4seq"
     },
     {
       "key": 502,
       "title": "Credits",
-      "song": 502,
-      "seconds": 360
+      "seconds": 360,
+      "sequence": "tracks/502-credits.m4seq"
     },
     {
       "key": 555,
       "title": "Encounter Deoxys",
-      "song": 555
+      "sequence": "tracks/555-encounter-deoxys.m4seq"
     },
     {
       "key": 551,
       "title": "Battle - Deoxys",
-      "song": 551
+      "sequence": "tracks/551-battle-deoxys.m4seq"
     },
     {
       "key": 504,
       "title": "Route 24",
-      "song": 504
+      "sequence": "tracks/504-route-24.m4seq"
     },
     {
       "key": 543,
       "title": "Sevii Cave",
-      "song": 543
+      "sequence": "tracks/543-sevii-cave.m4seq"
     },
     {
       "key": 544,
       "title": "Teachy TV Show",
-      "song": 544
+      "sequence": "tracks/544-teachy-tv-show.m4seq"
     },
     {
       "key": 546,
       "title": "Sevii Dungeon",
-      "song": 546
+      "sequence": "tracks/546-sevii-dungeon.m4seq"
     },
     {
       "key": 547,
       "title": "Sevii Islands 1-3",
-      "song": 547
+      "sequence": "tracks/547-sevii-islands-1-3.m4seq"
     },
     {
       "key": 556,
       "title": "Trainer Tower",
-      "song": 556
+      "sequence": "tracks/556-trainer-tower.m4seq"
     }
   ]
 }

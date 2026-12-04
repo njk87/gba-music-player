@@ -5,4 +5,5 @@
 *.sav
 *.zip
 *.wav
+!/albums/*/tracks/*.[wW][aA][vV]
 __pycache__/

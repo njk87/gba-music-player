@@ -1,6 +1,5 @@
 """Build Pocket Stereo with Python 3 and GNU Arm Embedded binutils/GCC."""
 import argparse
-import hashlib
 import json
 import math
 import os
@@ -10,39 +9,56 @@ import struct
 import subprocess
 import sys
 import wave
-import zipfile
 from sequence import ending
-from covers import COVERS, make_cover, rgb15
+from covers import COVERS, rgb15
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 FINAL = ROOT / "dist" / "Pocket Stereo.gba"
 BASE = 0x08000000
 LIMIT = 32 * 1024 * 1024
-END = 0x9A2A34
-SHA1 = "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
+ASSETS = ROOT / "assets"
+# The native mixer and shared banks contain fixed GBA addresses. Individual
+# song sequences are relocatable and are appended in manifest order.
+AUDIO_SEGMENTS = (
+    (0x2df04c, "mixer"), (0x2e7080, "bios"), (0x2e70d0, "runtime"),
+    (0x2e7540, "division"), (0x2e93d4, "memory"), (0x6759e0, "engine-tables"),
+    (0x6a0154, "instrument-banks"), (0x6b5d00, "samples"), (0x8d4a18, "samples-extra"),
+)
 
-# Preserve the engine's absolute pointers. Gaps contain erased bytes.
-REGIONS = [
-    (0x2DF04C, 0x2E185C),  # m4a, mixer, sequencer
-    (0x2E7080, 0x2E708C), (0x2E70D0, 0x2E710C),  # BIOS and interworking calls
-    (0x2E7540, 0x2E75D4), (0x2E93D4, 0x2E9488),  # division and memory routines
-    (0x6759E0, 0x69DCF4), (0x6A0154, 0x746704),  # tables, instruments, samples
-    (0x8D4A18, 0x8FC03C), (0x903A8C, END),  # remaining instruments and music
-]
+def audio_image():
+    image = bytearray()
+    for offset, name in AUDIO_SEGMENTS:
+        if len(image) > offset:
+            raise ValueError(f"Audio segments overlap at {name}")
+        image.extend(b"\xff" * (offset - len(image)))
+        image.extend((ASSETS / "audio" / (name + ".bin")).read_bytes())
+    return image
 
-def read_cart(path):
-    if zipfile.is_zipfile(path):
-        with zipfile.ZipFile(path) as archive:
-            members = [n for n in archive.namelist() if n.lower().endswith(".gba")]
-            if len(members) != 1:
-                raise ValueError("Expected exactly one GBA image in the ZIP")
-            data = archive.read(members[0])
-    else:
-        data = path.read_bytes()
-    if hashlib.sha1(data).hexdigest() != SHA1:
-        raise ValueError("Expected unmodified English Emerald, SHA-1 " + SHA1)
-    return data
+def manifests(folder):
+    return sorted([*folder.glob("*.json"), *folder.glob("*/album.json")],
+                  key=lambda path: path.relative_to(folder).as_posix())
+
+def append_sequence(image, path):
+    raw = path.read_bytes()
+    if len(raw) < 12 or raw[:4] != b"M4S1":
+        raise ValueError(f"{path}: invalid M4S1 sequence")
+    header, count = struct.unpack_from("<II", raw, 4)
+    begin = 12 + 4*count
+    score = bytearray(raw[begin:])
+    if header+8 > len(score) or not 1 <= score[header] <= 16 or header+8+4*score[header] > len(score):
+        raise ValueError(f"{path}: invalid song header")
+    align(image)
+    origin = BASE + len(image)
+    for at, in struct.iter_unpack("<I", raw[12:begin]):
+        if at+4 > len(score):
+            raise ValueError(f"{path}: relocation outside score")
+        target, = struct.unpack_from("<I", score, at)
+        if target >= len(score):
+            raise ValueError(f"{path}: pointer outside score")
+        struct.pack_into("<I", score, at, origin+target)
+    image.extend(score)
+    return origin+header
 
 def compiler(name, directory):
     candidates = [directory, os.environ.get("ARM_BIN"), None]
@@ -102,11 +118,11 @@ def label(value, max_length):
         raise ValueError(f"Unsupported display characters {extra} in {value!r}")
     return json.dumps(value)
 
-def catalog(image, cart, folder):
+def catalog(image, folder):
     albums, tracks, keys = [], [], set()
     track_names, album_names = [], []
     cover_addresses = {}
-    for path in sorted(folder.glob("*.json")):
+    for path in manifests(folder):
         album = json.loads(path.read_text(encoding="utf-8"))
         rows = album["tracks"]
         if not rows:
@@ -118,7 +134,7 @@ def catalog(image, cart, folder):
             if cover not in cover_addresses:
                 align(image)
                 cover_addresses[cover] = BASE + len(image)
-                image.extend(make_cover(cart, cover))
+                image.extend((ASSETS / "covers" / (cover + ".bin")).read_bytes())
             address = cover_addresses[cover]
         accent = album.get("accent", "#90fc98")
         if not isinstance(accent, str) or len(accent)!=7 or not accent.startswith("#"):
@@ -132,21 +148,29 @@ def catalog(image, cart, folder):
             if type(key) is not int or not 0 <= key < 2048 or key in keys:
                 raise ValueError(f"{path}: duplicate or invalid save key {key}")
             keys.add(key)
-            if ("song" in row) == ("wav" in row):
-                raise ValueError(f"{path}: specify one of song or wav")
+            if sum(field in row for field in ("song", "sequence", "wav")) != 1:
+                raise ValueError(f"{path}: specify one sequence or wav file")
             if "wav" in row:
                 ptr, frames = append_wave(image, path.parent / row["wav"])
                 mode, ticks = "WAVE", 0
             else:
-                song = row["song"]
-                if type(song) is not int or not 350 <= song <= 558:
-                    raise ValueError(f"{path}: unsupported Emerald music index {song}")
-                ptr, = struct.unpack_from("<I", cart, 0x6B49F0 + 8 * song)
+                if "sequence" in row:
+                    source = path.parent / row["sequence"]
+                else:
+                    # Accept older manifests that used Emerald song numbers.
+                    song = row["song"]
+                    if type(song) is not int or not 350 <= song <= 558:
+                        raise ValueError(f"{path}: invalid legacy song number {song!r}")
+                    matches = list((ROOT / "albums").glob(f"*/tracks/{song}-*.m4seq"))
+                    if len(matches) != 1:
+                        raise ValueError(f"{path}: cannot resolve legacy song number {song}")
+                    source = matches[0]
+                ptr = append_sequence(image, source)
                 seconds = row.get("seconds", 120)
                 if not isinstance(seconds, (int, float)) or not 1 <= seconds <= 3600:
                     raise ValueError(f"{path}: seconds must be in the range 1..3600")
                 frames = round(seconds * 16777216 / 280896)
-                mode, ticks, frames = ending(cart, ptr, frames)
+                mode, ticks, frames = ending(image, ptr, frames)
             tracks.append(f'{{{label(row["title"], 60)}, (void *){ptr:#x}, {key}, {frames}, {ticks}, {mode}}}')
             track_names.append(row["title"])
     if not tracks:
@@ -164,17 +188,14 @@ def catalog(image, cart, folder):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--emerald", type=Path, required=True, help="English Emerald .gba or .zip")
+    parser.add_argument("--emerald", type=Path, help=argparse.SUPPRESS)  # Older build commands.
     parser.add_argument("--arm-bin", type=Path)
     parser.add_argument("--albums", type=Path, default=ROOT / "albums")
     parser.add_argument("--output", type=Path, default=FINAL)
     args = parser.parse_args()
-    cart = read_cart(args.emerald)
     BUILD.mkdir(exist_ok=True)
-    image = bytearray(b"\xff") * END
-    for start, end in REGIONS:
-        image[start:end] = cart[start:end]
-    counts = catalog(image, cart, args.albums)
+    image = audio_image()
+    counts = catalog(image, args.albums)
     elf, binary = BUILD / "player.elf", BUILD / "player.bin"
     sources = ["boot.s", "divide.s", "player.c", "display.c", "save.c", "seek.c"]
     subprocess.run([compiler("gcc", args.arm_bin), "-mcpu=arm7tdmi", "-mthumb", "-mthumb-interwork",
@@ -184,7 +205,7 @@ def main():
     subprocess.run([compiler("objcopy", args.arm_bin), "-O", "binary", elf, binary], check=True)
     app = binary.read_bytes()
     image[:len(app)] = app
-    image[4:160] = cart[4:160]  # GBA boot logo
+    image[4:160] = (ASSETS / "gba-logo.bin").read_bytes()
     image[160:172] = b"POCKETSTEREO"
     image[172:178] = b"BPSTHB"
     image[178] = 0x96

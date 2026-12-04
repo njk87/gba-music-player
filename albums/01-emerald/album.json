@@ -6,673 +6,673 @@
     {
       "key": 414,
       "title": "Opening Movie",
-      "song": 414
+      "sequence": "tracks/414-opening-movie.m4seq"
     },
     {
       "key": 442,
       "title": "Intro Battle",
-      "song": 442
+      "sequence": "tracks/442-intro-battle.m4seq"
     },
     {
       "key": 413,
       "title": "Title Screen",
-      "song": 413
+      "sequence": "tracks/413-title-screen.m4seq"
     },
     {
       "key": 374,
       "title": "Introductions (Route 122)",
-      "song": 374
+      "sequence": "tracks/374-introductions-route-122.m4seq"
     },
     {
       "key": 405,
       "title": "Littleroot Town",
-      "song": 405
+      "sequence": "tracks/405-littleroot-town.m4seq"
     },
     {
       "key": 383,
       "title": "Professor Birch's Lab",
-      "song": 383
+      "sequence": "tracks/383-professor-birch-s-lab.m4seq"
     },
     {
       "key": 415,
       "title": "Encounter May",
-      "song": 415
+      "sequence": "tracks/415-encounter-may.m4seq"
     },
     {
       "key": 410,
       "title": "Help",
-      "song": 410
+      "sequence": "tracks/410-help.m4seq"
     },
     {
       "key": 474,
       "title": "Battle - Wild",
-      "song": 474
+      "sequence": "tracks/474-battle-wild.m4seq"
     },
     {
       "key": 353,
       "title": "Victory Wild",
-      "song": 353
+      "sequence": "tracks/353-victory-wild.m4seq"
     },
     {
       "key": 359,
       "title": "Route 101",
-      "song": 359
+      "sequence": "tracks/359-route-101.m4seq"
     },
     {
       "key": 363,
       "title": "Oldale Town",
-      "song": 363
+      "sequence": "tracks/363-oldale-town.m4seq"
     },
     {
       "key": 400,
       "title": "Pokemon Center",
-      "song": 400
+      "sequence": "tracks/400-pokemon-center.m4seq"
     },
     {
       "key": 368,
       "title": "Heal",
-      "song": 368
+      "sequence": "tracks/368-heal.m4seq"
     },
     {
       "key": 380,
       "title": "Encounter Male",
-      "song": 380
+      "sequence": "tracks/380-encounter-male.m4seq"
     },
     {
       "key": 379,
       "title": "Encounter Girl",
-      "song": 379
+      "sequence": "tracks/379-encounter-girl.m4seq"
     },
     {
       "key": 476,
       "title": "Battle - Trainer",
-      "song": 476
+      "sequence": "tracks/476-battle-trainer.m4seq"
     },
     {
       "key": 412,
       "title": "Victory Trainer",
-      "song": 412
+      "sequence": "tracks/412-victory-trainer.m4seq"
     },
     {
       "key": 367,
       "title": "Level Up",
-      "song": 367
+      "sequence": "tracks/367-level-up.m4seq"
     },
     {
       "key": 362,
       "title": "Petalburg City",
-      "song": 362
+      "sequence": "tracks/362-petalburg-city.m4seq"
     },
     {
       "key": 420,
       "title": "Follow Me",
-      "song": 420
+      "sequence": "tracks/420-follow-me.m4seq"
     },
     {
       "key": 401,
       "title": "Route 104",
-      "song": 401
+      "sequence": "tracks/401-route-104.m4seq"
     },
     {
       "key": 366,
       "title": "Petalburg Woods",
-      "song": 366
+      "sequence": "tracks/366-petalburg-woods.m4seq"
     },
     {
       "key": 441,
       "title": "Encounter Magma",
-      "song": 441
+      "sequence": "tracks/441-encounter-magma.m4seq"
     },
     {
       "key": 475,
       "title": "Battle - Aqua Magma",
-      "song": 475
+      "sequence": "tracks/475-battle-aqua-magma.m4seq"
     },
     {
       "key": 424,
       "title": "Victory Aqua Magma",
-      "song": 424
+      "sequence": "tracks/424-victory-aqua-magma.m4seq"
     },
     {
       "key": 399,
       "title": "Rustboro City",
-      "song": 399
+      "sequence": "tracks/399-rustboro-city.m4seq"
     },
     {
       "key": 435,
       "title": "School",
-      "song": 435
+      "sequence": "tracks/435-school.m4seq"
     },
     {
       "key": 431,
       "title": "Sailing",
-      "song": 431
+      "sequence": "tracks/431-sailing.m4seq"
     },
     {
       "key": 427,
       "title": "Dewford Town",
-      "song": 427
+      "sequence": "tracks/427-dewford-town.m4seq"
     },
     {
       "key": 385,
       "title": "Encounter Swimmer",
-      "song": 385
+      "sequence": "tracks/385-encounter-swimmer.m4seq"
     },
     {
       "key": 433,
       "title": "Slateport City",
-      "song": 433
+      "sequence": "tracks/433-slateport-city.m4seq"
     },
     {
       "key": 375,
       "title": "Oceanic Museum",
-      "song": 375
+      "sequence": "tracks/375-oceanic-museum.m4seq"
     },
     {
       "key": 360,
       "title": "Route 110",
-      "song": 360
+      "sequence": "tracks/360-route-110.m4seq"
     },
     {
       "key": 403,
       "title": "Cycling",
-      "song": 403
+      "sequence": "tracks/403-cycling.m4seq"
     },
     {
       "key": 426,
       "title": "Game Corner",
-      "song": 426
+      "sequence": "tracks/426-game-corner.m4seq"
     },
     {
       "key": 390,
       "title": "Slots Win",
-      "song": 390
+      "sequence": "tracks/390-slots-win.m4seq"
     },
     {
       "key": 391,
       "title": "Too Bad",
-      "song": 391
+      "sequence": "tracks/391-too-bad.m4seq"
     },
     {
       "key": 392,
       "title": "Roulette",
-      "song": 392
+      "sequence": "tracks/392-roulette.m4seq"
     },
     {
       "key": 389,
       "title": "Slots Jackpot",
-      "song": 389
+      "sequence": "tracks/389-slots-jackpot.m4seq"
     },
     {
       "key": 398,
       "title": "Verdanturf Town",
-      "song": 398
+      "sequence": "tracks/398-verdanturf-town.m4seq"
     },
     {
       "key": 418,
       "title": "Route 113",
-      "song": 418
+      "sequence": "tracks/418-route-113.m4seq"
     },
     {
       "key": 449,
       "title": "Encounter Twins",
-      "song": 449
+      "sequence": "tracks/449-encounter-twins.m4seq"
     },
     {
       "key": 437,
       "title": "Fallarbor Town",
-      "song": 437
+      "sequence": "tracks/437-fallarbor-town.m4seq"
     },
     {
       "key": 425,
       "title": "Cable Car",
-      "song": 425
+      "sequence": "tracks/425-cable-car.m4seq"
     },
     {
       "key": 406,
       "title": "Mt. Chimney",
-      "song": 406
+      "sequence": "tracks/406-mt-chimney.m4seq"
     },
     {
       "key": 451,
       "title": "Encounter Hiker",
-      "song": 451
+      "sequence": "tracks/451-encounter-hiker.m4seq"
     },
     {
       "key": 409,
       "title": "Desert",
-      "song": 409
+      "sequence": "tracks/409-desert.m4seq"
     },
     {
       "key": 364,
       "title": "Gym",
-      "song": 364
+      "sequence": "tracks/364-gym.m4seq"
     },
     {
       "key": 477,
       "title": "Battle - Gym Leader",
-      "song": 477
+      "sequence": "tracks/477-battle-gym-leader.m4seq"
     },
     {
       "key": 354,
       "title": "Victory Gym Leader",
-      "song": 354
+      "sequence": "tracks/354-victory-gym-leader.m4seq"
     },
     {
       "key": 369,
       "title": "Obtain Badge",
-      "song": 369
+      "sequence": "tracks/369-obtain-badge.m4seq"
     },
     {
       "key": 372,
       "title": "Obtained a TM or HM",
-      "song": 372
+      "sequence": "tracks/372-obtained-a-tm-or-hm.m4seq"
     },
     {
       "key": 365,
       "title": "Surf",
-      "song": 365
+      "sequence": "tracks/365-surf.m4seq"
     },
     {
       "key": 402,
       "title": "Route 119",
-      "song": 402
+      "sequence": "tracks/402-route-119.m4seq"
     },
     {
       "key": 382,
       "title": "Fortree City",
-      "song": 382
+      "sequence": "tracks/382-fortree-city.m4seq"
     },
     {
       "key": 361,
       "title": "Route 120",
-      "song": 361
+      "sequence": "tracks/361-route-120.m4seq"
     },
     {
       "key": 453,
       "title": "Encounter Interviewer",
-      "song": 453
+      "sequence": "tracks/453-encounter-interviewer.m4seq"
     },
     {
       "key": 428,
       "title": "Safari Zone",
-      "song": 428
+      "sequence": "tracks/428-safari-zone.m4seq"
     },
     {
       "key": 397,
       "title": "Encounter Rich",
-      "song": 397
+      "sequence": "tracks/397-encounter-rich.m4seq"
     },
     {
       "key": 408,
       "title": "Lilycove City",
-      "song": 408
+      "sequence": "tracks/408-lilycove-city.m4seq"
     },
     {
       "key": 373,
       "title": "Lilycove Museum",
-      "song": 373
+      "sequence": "tracks/373-lilycove-museum.m4seq"
     },
     {
       "key": 378,
       "title": "Move Deleted",
-      "song": 378
+      "sequence": "tracks/378-move-deleted.m4seq"
     },
     {
       "key": 421,
       "title": "Encounter Brendan",
-      "song": 421
+      "sequence": "tracks/421-encounter-brendan.m4seq"
     },
     {
       "key": 481,
       "title": "Battle - Rival",
-      "song": 481
+      "sequence": "tracks/481-battle-rival.m4seq"
     },
     {
       "key": 376,
       "title": "Evolution Intro",
-      "song": 376
+      "sequence": "tracks/376-evolution-intro.m4seq"
     },
     {
       "key": 377,
       "title": "Evolution",
-      "song": 377
+      "sequence": "tracks/377-evolution.m4seq"
     },
     {
       "key": 371,
       "title": "Evolved",
-      "song": 371
+      "sequence": "tracks/371-evolved.m4seq"
     },
     {
       "key": 404,
       "title": "Poke Mart",
-      "song": 404
+      "sequence": "tracks/404-poke-mart.m4seq"
     },
     {
       "key": 432,
       "title": "Mt. Pyre",
-      "song": 432
+      "sequence": "tracks/432-mt-pyre.m4seq"
     },
     {
       "key": 423,
       "title": "Encounter Suspicious",
-      "song": 423
+      "sequence": "tracks/423-encounter-suspicious.m4seq"
     },
     {
       "key": 407,
       "title": "Encounter Female",
-      "song": 407
+      "sequence": "tracks/407-encounter-female.m4seq"
     },
     {
       "key": 434,
       "title": "Mt. Pyre Exterior",
-      "song": 434
+      "sequence": "tracks/434-mt-pyre-exterior.m4seq"
     },
     {
       "key": 430,
       "title": "Aqua Magma Hideout",
-      "song": 430
+      "sequence": "tracks/430-aqua-magma-hideout.m4seq"
     },
     {
       "key": 370,
       "title": "Obtain Item",
-      "song": 370
+      "sequence": "tracks/370-obtain-item.m4seq"
     },
     {
       "key": 419,
       "title": "Encounter Aqua",
-      "song": 419
+      "sequence": "tracks/419-encounter-aqua.m4seq"
     },
     {
       "key": 483,
       "title": "Battle - Aqua Magma Leader",
-      "song": 483
+      "sequence": "tracks/483-battle-aqua-magma-leader.m4seq"
     },
     {
       "key": 388,
       "title": "Awaken Legend",
-      "song": 388
+      "sequence": "tracks/388-awaken-legend.m4seq"
     },
     {
       "key": 444,
       "title": "Weather Groudon",
-      "song": 444
+      "sequence": "tracks/444-weather-groudon.m4seq"
     },
     {
       "key": 443,
       "title": "Abnormal Weather",
-      "song": 443
+      "sequence": "tracks/443-abnormal-weather.m4seq"
     },
     {
       "key": 411,
       "title": "Underwater",
-      "song": 411
+      "sequence": "tracks/411-underwater.m4seq"
     },
     {
       "key": 445,
       "title": "Sootopolis City",
-      "song": 445
+      "sequence": "tracks/445-sootopolis-city.m4seq"
     },
     {
       "key": 386,
       "title": "Cave Of Origin",
-      "song": 386
+      "sequence": "tracks/386-cave-of-origin.m4seq"
     },
     {
       "key": 480,
       "title": "Battle - Kyogre and Groudon",
-      "song": 480
+      "sequence": "tracks/480-battle-kyogre-and-groudon.m4seq"
     },
     {
       "key": 416,
       "title": "Encounter Intense",
-      "song": 416
+      "sequence": "tracks/416-encounter-intense.m4seq"
     },
     {
       "key": 422,
       "title": "Ever Grande",
-      "song": 422
+      "sequence": "tracks/422-ever-grande.m4seq"
     },
     {
       "key": 387,
       "title": "Obtain Berry",
-      "song": 387
+      "sequence": "tracks/387-obtain-berry.m4seq"
     },
     {
       "key": 452,
       "title": "Contest Lobby",
-      "song": 452
+      "sequence": "tracks/452-contest-lobby.m4seq"
     },
     {
       "key": 440,
       "title": "Contest",
-      "song": 440
+      "sequence": "tracks/440-contest.m4seq"
     },
     {
       "key": 446,
       "title": "Contest Results",
-      "song": 446
+      "sequence": "tracks/446-contest-results.m4seq"
     },
     {
       "key": 439,
       "title": "Contest Winner",
-      "song": 439
+      "sequence": "tracks/439-contest-winner.m4seq"
     },
     {
       "key": 438,
       "title": "Sealed Chamber",
-      "song": 438
+      "sequence": "tracks/438-sealed-chamber.m4seq"
     },
     {
       "key": 479,
       "title": "Battle - Legendary Golems",
-      "song": 479
+      "sequence": "tracks/479-battle-legendary-golems.m4seq"
     },
     {
       "key": 448,
       "title": "Trick House",
-      "song": 448
+      "sequence": "tracks/448-trick-house.m4seq"
     },
     {
       "key": 381,
       "title": "Abandoned Ship",
-      "song": 381
+      "sequence": "tracks/381-abandoned-ship.m4seq"
     },
     {
       "key": 384,
       "title": "Battle Tower (Ruby/Sapphire)",
-      "song": 384
+      "sequence": "tracks/384-battle-tower-ruby-sapphire.m4seq"
     },
     {
       "key": 429,
       "title": "Victory Road",
-      "song": 429
+      "sequence": "tracks/429-victory-road.m4seq"
     },
     {
       "key": 417,
       "title": "Encounter Cool",
-      "song": 417
+      "sequence": "tracks/417-encounter-cool.m4seq"
     },
     {
       "key": 450,
       "title": "Encounter Elite Four",
-      "song": 450
+      "sequence": "tracks/450-encounter-elite-four.m4seq"
     },
     {
       "key": 482,
       "title": "Battle - Elite Four",
-      "song": 482
+      "sequence": "tracks/482-battle-elite-four.m4seq"
     },
     {
       "key": 454,
       "title": "Encounter Champion",
-      "song": 454
+      "sequence": "tracks/454-encounter-champion.m4seq"
     },
     {
       "key": 478,
       "title": "Battle - Champion",
-      "song": 478
+      "sequence": "tracks/478-battle-champion.m4seq"
     },
     {
       "key": 355,
       "title": "Victory League",
-      "song": 355
+      "sequence": "tracks/355-victory-league.m4seq"
     },
     {
       "key": 447,
       "title": "Hall Of Fame Room",
-      "song": 447
+      "sequence": "tracks/447-hall-of-fame-room.m4seq"
     },
     {
       "key": 436,
       "title": "Hall Of Fame",
-      "song": 436
+      "sequence": "tracks/436-hall-of-fame.m4seq"
     },
     {
       "key": 455,
       "title": "Credits",
-      "song": 455,
-      "seconds": 360
+      "seconds": 360,
+      "sequence": "tracks/455-credits.m4seq"
     },
     {
       "key": 456,
       "title": "The End",
-      "song": 456
+      "sequence": "tracks/456-the-end.m4seq"
     },
     {
       "key": 460,
       "title": "Register Match Call",
-      "song": 460
+      "sequence": "tracks/460-register-match-call.m4seq"
     },
     {
       "key": 464,
       "title": "Rayquaza Appears",
-      "song": 464
+      "sequence": "tracks/464-rayquaza-appears.m4seq"
     },
     {
       "key": 470,
       "title": "Battle - Rayquaza",
-      "song": 470
+      "sequence": "tracks/470-battle-rayquaza.m4seq"
     },
     {
       "key": 457,
       "title": "Battle Frontier",
-      "song": 457
+      "sequence": "tracks/457-battle-frontier.m4seq"
     },
     {
       "key": 465,
       "title": "Battle Tower",
-      "song": 465
+      "sequence": "tracks/465-battle-tower.m4seq"
     },
     {
       "key": 458,
       "title": "Battle Arena",
-      "song": 458
+      "sequence": "tracks/458-battle-arena.m4seq"
     },
     {
       "key": 467,
       "title": "Battle Dome",
-      "song": 467
+      "sequence": "tracks/467-battle-dome.m4seq"
     },
     {
       "key": 473,
       "title": "Battle Dome Lobby",
-      "song": 473
+      "sequence": "tracks/473-battle-dome-lobby.m4seq"
     },
     {
       "key": 468,
       "title": "Battle Pike",
-      "song": 468
+      "sequence": "tracks/468-battle-pike.m4seq"
     },
     {
       "key": 469,
       "title": "Battle Factory",
-      "song": 469
+      "sequence": "tracks/469-battle-factory.m4seq"
     },
     {
       "key": 461,
       "title": "Battle Pyramid",
-      "song": 461
+      "sequence": "tracks/461-battle-pyramid.m4seq"
     },
     {
       "key": 462,
       "title": "Battle Pyramid Top",
-      "song": 462
+      "sequence": "tracks/462-battle-pyramid-top.m4seq"
     },
     {
       "key": 463,
       "title": "Battle Palace",
-      "song": 463
+      "sequence": "tracks/463-battle-palace.m4seq"
     },
     {
       "key": 471,
       "title": "Battle - Frontier Brain",
-      "song": 471
+      "sequence": "tracks/471-battle-frontier-brain.m4seq"
     },
     {
       "key": 459,
       "title": "Obtained Battle Points",
-      "song": 459
+      "sequence": "tracks/459-obtained-battle-points.m4seq"
     },
     {
       "key": 466,
       "title": "Obtain Symbol",
-      "song": 466
+      "sequence": "tracks/466-obtain-symbol.m4seq"
     },
     {
       "key": 472,
       "title": "Battle - Mew",
-      "song": 472
+      "sequence": "tracks/472-battle-mew.m4seq"
     },
     {
       "key": 393,
       "title": "Link Contest P1",
-      "song": 393
+      "sequence": "tracks/393-link-contest-p1.m4seq"
     },
     {
       "key": 394,
       "title": "Link Contest P2",
-      "song": 394
+      "sequence": "tracks/394-link-contest-p2.m4seq"
     },
     {
       "key": 395,
       "title": "Link Contest P3",
-      "song": 395
+      "sequence": "tracks/395-link-contest-p3.m4seq"
     },
     {
       "key": 396,
       "title": "Link Contest P4",
-      "song": 396
+      "sequence": "tracks/396-link-contest-p4.m4seq"
     },
     {
       "key": 352,
       "title": "Caught",
-      "song": 352
+      "sequence": "tracks/352-caught.m4seq"
     },
     {
       "key": 350,
       "title": "Littleroot Town (Test)",
-      "song": 350
+      "sequence": "tracks/350-littleroot-town-test.m4seq"
     },
     {
       "key": 351,
       "title": "Johto - Route 38",
-      "song": 351
+      "sequence": "tracks/351-johto-route-38.m4seq"
     },
     {
       "key": 356,
       "title": "Crystal - Communication Center",
-      "song": 356
+      "sequence": "tracks/356-crystal-communication-center.m4seq"
     },
     {
       "key": 357,
       "title": "Johto - Pewter City",
-      "song": 357
+      "sequence": "tracks/357-johto-pewter-city.m4seq"
     },
     {
       "key": 358,
       "title": "Crystal - Legendary Beasts",
-      "song": 358
+      "sequence": "tracks/358-crystal-legendary-beasts.m4seq"
     }
   ]
 }
