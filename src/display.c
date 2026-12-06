@@ -120,12 +120,9 @@ static void portrait(int x,int y,int width,const Album *album) {
     stage_y=y*8-8;
 }
 static unsigned needle_pose(unsigned frames,unsigned count,unsigned hold) {
-    /* First pull after five seconds, then alternate gaps of eight and seven. */
-    enum { first_pull=300, second_pull=780, cycle=900 };
-    unsigned phase=frames%cycle;
-    unsigned start=phase>=second_pull ? second_pull : first_pull;
-    unsigned since=phase-start;
-    return since<count*hold ? 1+since/hold : 0;
+    enum { stand_frames=180 };
+    unsigned phase=frames%(stand_frames+count*hold);
+    return phase<stand_frames ? 0 : 1+(phase-stand_frames)/hold;
 }
 void cover_frame(void) {
     if(!stage) { objects[0]=0x0200; return; }
@@ -135,13 +132,19 @@ void cover_frame(void) {
     unsigned tile=(slot*2+(t%(rest_frames+alternate_frames)>=rest_frames))*OBJ_TILES;
     int x=stage_x,y=stage_y;
     unsigned shape=0;
-    if(slot!=LUCAS) y+=hover[(t/24)%4];
-    else if(player.shiny) tile=MASKED_START+needle_pose(t,MASKED_PULL_FRAMES,12)*OBJ_TILES;
-    else {
-        tile=LUCAS_START+needle_pose(t,LUCAS_PULL_FRAMES,9)*LUCAS_OBJ_TILES;
-        x+=16;
-        shape=0x8000; /* 32x64 portrait. */
+    unsigned pull=0;
+    if(slot==LUCAS) {
+        if(player.shiny) {
+            pull=needle_pose(t,MASKED_PULL_FRAMES,12);
+            tile=MASKED_START+pull*OBJ_TILES;
+        } else {
+            pull=needle_pose(t,LUCAS_PULL_FRAMES,9);
+            tile=LUCAS_START+pull*LUCAS_OBJ_TILES;
+            x+=16;
+            shape=0x8000; /* 32x64 portrait. */
+        }
     }
+    if(!pull) y+=hover[(t/24)%4];
     objects[1]=0xc000|(x&511);
     objects[2]=((2*slot+player.shiny)<<12)|tile;
     objects[0]=shape|(y&255);
@@ -228,8 +231,11 @@ static void album_list(void) {
     playback_bar();
 }
 static void listing(void) {
-    heading(player.collection==LIKED?"LIKED SONGS":"ALBUM TRACKS");
-    write_text(1,3,player.collection==LIKED?"Liked Songs":albums[player.collection].title,MINT,28);
+    const Album *album=player.collection==LIKED?0:&albums[player.collection];
+    heading(album?"ALBUM TRACKS":"LIKED SONGS");
+    bool has_icon=album && album->cover && album->slot==LUCAS;
+    if(has_icon) album_icon(1,2,album);
+    write_text(has_icon?5:1,3,album?album->title:"Liked Songs",MINT,28);
     if(!visible_count) {
         center(8,"No liked songs yet",INK);center(11,"Press SELECT on a track",DIM);center(12,"to save it here.",DIM);
         center(16,"B Back",DIM);playback_bar();return;
