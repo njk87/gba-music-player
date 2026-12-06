@@ -290,7 +290,6 @@ static void listing(void) {
     int end=length(range);range[end++]='/';number(total,visible_count);
     for(int j=0;j<=length(total);j++) range[end+j]=total[j];
     sort_hint(player.track_sort,14);write_text(29-length(range),14,range,DIM,12);
-    if(album) center(15,"Hold A  Now Playing",DIM);
     center(16,"A Play   START Shuffle",INK);center(17,"SELECT Like   B Back",DIM);
     playback_bar();
 }
