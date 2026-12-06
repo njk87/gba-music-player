@@ -269,7 +269,7 @@ static void album_list(void) {
 static void listing(void) {
     const Album *album=player.collection==LIKED?0:&albums[player.collection];
     heading(album?"ALBUM TRACKS":"LIKED SONGS");
-    bool has_icon=album && album->cover && album->slot==LUCAS;
+    bool has_icon=album && album->cover;
     if(has_icon) album_icon(1,2,album);
     write_text(has_icon?5:1,3,album?album->title:"Liked Songs",MINT,28);
     if(!visible_count) {
