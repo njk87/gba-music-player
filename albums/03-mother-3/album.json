@@ -50,7 +50,8 @@
       "key": 1008,
       "title": "I'm a Mole Cricket!",
       "sequence": "tracks/008-i-m-a-mole-cricket.m4seq",
-      "seconds": 3
+      "seconds": 3,
+      "portrait": "portraits/mole-cricket.bin"
     },
     {
       "key": 1009,
@@ -170,7 +171,8 @@
       "key": 1028,
       "title": "Enter the Pigmasks!",
       "sequence": "tracks/028-enter-the-pigmasks.m4seq",
-      "seconds": 6
+      "seconds": 6,
+      "portrait": "portraits/pigmask.bin"
     },
     {
       "key": 1029,
@@ -230,7 +232,8 @@
       "key": 1038,
       "title": "Run, My Dog, Run!",
       "sequence": "tracks/038-run-my-dog-run.m4seq",
-      "seconds": 65
+      "seconds": 65,
+      "portrait": "portraits/boney.bin"
     },
     {
       "key": 1039,
@@ -386,7 +389,8 @@
       "key": 1064,
       "title": "Fight with Mecha-Drago",
       "sequence": "tracks/064-fight-with-mecha-drago.m4seq",
-      "seconds": 108
+      "seconds": 108,
+      "portrait": "portraits/mecha-drago.bin"
     },
     {
       "key": 1065,
@@ -422,7 +426,8 @@
       "key": 1070,
       "title": "Mind of a Thief",
       "sequence": "tracks/070-mind-of-a-thief.m4seq",
-      "seconds": 114
+      "seconds": 114,
+      "portrait": "portraits/duster.bin"
     },
     {
       "key": 1071,
@@ -530,7 +535,9 @@
       "key": 1088,
       "title": "Unfounded Revenge",
       "sequence": "tracks/088-unfounded-revenge.m4seq",
-      "seconds": 90
+      "seconds": 90,
+      "portrait": "portraits/fierce-pork-trooper.bin",
+      "alternate_portrait": "portraits/fierce-pork-trooper-armored.bin"
     },
     {
       "key": 1089,
@@ -656,7 +663,8 @@
       "key": 1109,
       "title": "Monkey's Delivery Service",
       "sequence": "tracks/109-monkey-s-delivery-service.m4seq",
-      "seconds": 221
+      "seconds": 221,
+      "portrait": "portraits/salsa-delivery.bin"
     },
     {
       "key": 1110,
@@ -1130,7 +1138,9 @@
       "key": 1188,
       "title": "Smashing Song of Praise",
       "sequence": "tracks/188-smashing-song-of-praise.m4seq",
-      "seconds": 144
+      "seconds": 144,
+      "portrait": "portraits/steel-mechorilla.bin",
+      "alternate_portrait": "portraits/steel-mechorilla-alternate.bin"
     },
     {
       "key": 1189,
@@ -1148,7 +1158,8 @@
       "key": 1191,
       "title": "Mr. Saturn Theme Z",
       "sequence": "tracks/191-mr-saturn-theme-z.m4seq",
-      "seconds": 84
+      "seconds": 84,
+      "portrait": "portraits/mr-saturn.bin"
     },
     {
       "key": 1192,
@@ -1160,7 +1171,9 @@
       "key": 1193,
       "title": "Hustle for Pride",
       "sequence": "tracks/193-hustle-for-pride.m4seq",
-      "seconds": 102
+      "seconds": 102,
+      "portrait": "portraits/new-fassad.bin",
+      "alternate_portrait": "portraits/miracle-fassad.bin"
     },
     {
       "key": 1194,
@@ -1184,7 +1197,8 @@
       "key": 1197,
       "title": "Fassad and Interpreter",
       "sequence": "tracks/197-fassad-and-interpreter.m4seq",
-      "seconds": 70
+      "seconds": 70,
+      "portrait": "portraits/fassad-interpreter.bin"
     },
     {
       "key": 1198,
@@ -1268,7 +1282,9 @@
       "key": 1211,
       "title": "Strong One (Masked Man)",
       "sequence": "tracks/211-strong-one-masked-man.m4seq",
-      "seconds": 138
+      "seconds": 138,
+      "portrait": "portraits/masked-man.bin",
+      "alternate_portrait": "portraits/masked-man-alternate.bin"
     },
     {
       "key": 1212,
@@ -1352,7 +1368,8 @@
       "key": 1225,
       "title": "Theme of DCMC",
       "sequence": "tracks/225-theme-of-dcmc.m4seq",
-      "seconds": 81
+      "seconds": 81,
+      "portrait": "portraits/lucky.bin"
     },
     {
       "key": 1226,
@@ -1418,7 +1435,9 @@
       "key": 1236,
       "title": "Natural Killer Cyborg",
       "sequence": "tracks/236-natural-killer-cyborg.m4seq",
-      "seconds": 162
+      "seconds": 162,
+      "portrait": "portraits/natural-killer-cyborg.bin",
+      "alternate_portrait": "portraits/natural-killer-cyborg-alternate.bin"
     },
     {
       "key": 1237,
@@ -1454,7 +1473,9 @@
       "key": 1242,
       "title": "Master Porky's Theme",
       "sequence": "tracks/242-master-porky-s-theme.m4seq",
-      "seconds": 330
+      "seconds": 330,
+      "portrait": "portraits/master-porky.bin",
+      "alternate_portrait": "portraits/master-porky-alternate.bin"
     },
     {
       "key": 1243,
@@ -1466,7 +1487,9 @@
       "key": 1244,
       "title": "Battle Against the Masked Man",
       "sequence": "tracks/244-battle-against-the-masked-man.m4seq",
-      "seconds": 228
+      "seconds": 228,
+      "portrait": "portraits/masked-man-final.bin",
+      "alternate_portrait": "portraits/masked-man-final-alternate.bin"
     },
     {
       "key": 1245,

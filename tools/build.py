@@ -144,6 +144,19 @@ def label(value, max_length):
         raise ValueError(f"Unsupported display characters {extra} in {value!r}")
     return json.dumps(value).replace(r"\u266a", r"\205")  # NOTE font tile
 
+def append_portrait(image, path):
+    data = path.read_bytes()
+    if len(data) < 42:
+        raise ValueError(f"{path}: incomplete portrait")
+    columns, rows, frames, hold, idle = struct.unpack_from("<5H", data)
+    if not (1 <= columns <= 28 and 1 <= rows <= 15 and frames and hold
+            and idle + (frames-1)*hold > 0 and len(data) == 42+columns*rows*frames*32):
+        raise ValueError(f"{path}: invalid portrait dimensions or timing")
+    align(image)
+    address = BASE + len(image)
+    image.extend(data)
+    return address
+
 def catalog(image, folder):
     albums, tracks, keys = [], [], set()
     track_names, album_names = [], []
@@ -198,7 +211,10 @@ def catalog(image, folder):
                     raise ValueError(f"{path}: seconds must be in the range 1..3600")
                 frames = round(seconds * 16777216 / 280896)
                 mode, ticks, frames = ending(image, ptr, frames)
-            tracks.append(f'{{{label(row["title"], 60)}, (void *){ptr:#x}, {key}, {frames}, {ticks}, {mode}}}')
+            art = [append_portrait(image, path.parent / row[field]) if field in row else 0
+                   for field in ("portrait", "alternate_portrait")]
+            tracks.append(f'{{{label(row["title"], 60)}, (void *){ptr:#x}, {key}, {frames}, {ticks}, {mode}, '
+                          f'(const TrackPortrait *){art[0]:#x}, (const TrackPortrait *){art[1]:#x}}}')
             track_names.append(row["title"])
     if not tracks:
         raise ValueError("No albums found")

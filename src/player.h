@@ -6,12 +6,17 @@
 enum Ending { LOOP, NATURAL, TIMED, WAVE };
 enum Sort { SOUNDTRACK, ALPHABETICAL, RECENT };
 typedef struct {
+    uint16_t columns, rows, frames, hold, idle;
+    uint16_t palette[16], tiles[];
+} TrackPortrait;
+typedef struct {
     const char *title;
     const void *header;
     uint16_t key;
     uint32_t frames;
     uint32_t end_tick;
     enum Ending ending;
+    const TrackPortrait *portrait, *alternate;
 } Track;
 /* Binary layout of the 4bpp artwork in assets/covers. */
 typedef struct {

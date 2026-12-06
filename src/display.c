@@ -74,10 +74,40 @@ _Static_assert(LUCAS_START+(1+LUCAS_PULL_FRAMES)*LUCAS_OBJ_TILES<=1024,"Portrait
 static volatile uint16_t *const bg_palette=(volatile uint16_t *)0x05000000;
 static volatile uint16_t *const objects=(volatile uint16_t *)0x07000000;
 static const Album *playing_album, *stage;
+static const TrackPortrait *track_art, *loaded_art;
+static unsigned loaded_pose;
 static int stage_x,stage_y;
 
 static void copy_art(volatile uint16_t *to,const uint16_t *from,unsigned count) {
     while(count--) *to++=*from++;
+}
+enum { TRACK_TILE=320, TRANSPARENT_TILE=255 };
+static bool tall_art(const TrackPortrait *art) { return art && art->rows>11; }
+static void track_art_frame(void) {
+    const TrackPortrait *art=track_art;
+    unsigned phase=player.elapsed%(art->idle+(art->frames-1)*art->hold);
+    unsigned pose=phase<art->idle ? 0 : 1+(phase-art->idle)/art->hold;
+    unsigned count=art->columns*art->rows;
+    if(art!=loaded_art) {
+        volatile uint16_t *back=(volatile uint16_t *)0x0600f000;
+        for(unsigned i=0;i<1024;i++) back[i]=TRANSPARENT_TILE;
+        unsigned left=(30-art->columns)/2;
+        unsigned top=((tall_art(art)?17:13)-art->rows)/2;
+        for(unsigned y=0;y<art->rows;y++)
+            for(unsigned x=0;x<art->columns;x++)
+                back[(top+y)*32+left+x]=(15<<12)|(TRACK_TILE+y*art->columns+x);
+        copy_art(bg_palette+15*16,art->palette,16);
+    }
+    if(art!=loaded_art || pose!=loaded_pose) {
+        volatile uint16_t *tiles=(volatile uint16_t *)0x06000000+TRACK_TILE*16;
+        copy_art(tiles,art->tiles+pose*count*16,count*16);
+        loaded_art=art;
+        loaded_pose=pose;
+    }
+    static const int8_t bob[]={0,1,0,-1};
+    int offset=4*((art->rows+1)%2)+(pose==0?bob[(player.elapsed/24)%4]:0);
+    REG16(0x04000014)=-(int)(4*(art->columns%2));
+    REG16(0x04000016)=-offset;
 }
 static void load_art(void) {
     volatile uint16_t *tiles=(volatile uint16_t *)0x06000000;
@@ -125,6 +155,13 @@ static unsigned needle_pose(unsigned frames,unsigned count,unsigned hold) {
     return phase<stand_frames ? 0 : 1+(phase-stand_frames)/hold;
 }
 void cover_frame(void) {
+    if(track_art) {
+        objects[0]=0x0200;
+        track_art_frame();
+        REG16(0x04000000)|=0x200;
+        return;
+    }
+    REG16(0x04000000)&=~0x200;
     if(!stage) { objects[0]=0x0200; return; }
     unsigned t=player.elapsed,slot=stage->slot;
     static const int8_t hover[]={0,1,0,-1};
@@ -186,9 +223,8 @@ static void clock_text(char *out,unsigned frames) {
     number(out,secs/60);
     int i=length(out); out[i++]=':';out[i++]='0'+secs%60/10;out[i++]='0'+secs%10;out[i]=0;
 }
-static void title_lines(const char *title) {
-    int y=9;
-    while(*title && y<=11) {
+static void title_lines(const char *title,int y,int last) {
+    while(*title && y<=last) {
         int n=length(title);
         if(n>28) { n=28;while(n>0 && title[n]!=' ') n--;if(!n) n=28; }
         write_text((30-n)/2,y++,title,INK,n);
@@ -260,13 +296,28 @@ static void listing(void) {
 static void now_playing(void) {
     heading(player.seeking?"SEEKING":player.paused?"PAUSED":player.shuffle?"SHUFFLE PLAY":"NOW PLAYING");
     if(liked(tracks[player.current].key)) put(25,0,HEART,MINT);
-    portrait(1,2,28,playing_album);
     const Track *t=&tracks[player.current];
-    title_lines(t->title);
-    center(12,playing_album->title,DIM);
+    track_art=player.shiny && t->alternate ? t->alternate : t->portrait;
+    if(track_art) {
+        int title_row=tall_art(track_art)?16:12;
+        for(int y=1;y<title_row;y++)
+            for(int x=0;x<30;x++)
+                if(map[y][x]==' ' || map[y][x]==(RULE|(DIM<<12))) put(x,y,TRANSPARENT_TILE,INK);
+        title_lines(t->title,title_row,title_row+1);
+    } else {
+        portrait(1,2,28,playing_album);
+        title_lines(t->title,9,11);
+        center(12,playing_album->title,DIM);
+    }
+    char elapsed[12];clock_text(elapsed,player.elapsed);
+    if(tall_art(track_art)) {
+        write_text(20,0,elapsed,DIM,7);
+        center(18,player.paused?"A Resume  L/R Skip  <> Seek":"A Pause   L/R Skip  <> Seek",INK);
+        center(19,"SELECT Like      B Back",DIM);
+        return;
+    }
     unsigned filled=player.elapsed*26/t->frames;
     for(unsigned i=0;i<26;i++) put(2+i,14,i<filled?BAR_ON:BAR_OFF,i<filled?MINT:DIM);
-    char elapsed[12];clock_text(elapsed,player.elapsed);
     write_text(2,15,elapsed,DIM,8);
     write_text(18,15,player.shuffle?"Shuffle":"In order",MINT,10);
     center(16,"Left/Right  Seek 10s",DIM);
@@ -276,6 +327,7 @@ static void now_playing(void) {
 void draw(void) {
     playing_album=0;
     stage=0;
+    track_art=0;
     if(player.current>=0) {
         int i=0;
         while(i+1<ALBUM_COUNT && albums[i+1].first<=player.current) i++;
@@ -366,6 +418,8 @@ void display_init(void) {
         *v++=bits;
     }
     load_art();
+    for(int i=0;i<16;i++) ((volatile uint16_t *)0x06000000)[TRANSPARENT_TILE*16+i]=0;
+    REG16(0x0400000a)=(30<<8)|1;
     REG16(0x04000008)=31<<8;
     REG16(0x04000000)=0x1140; /* BG0 and 1D OBJ tiles */
 }
