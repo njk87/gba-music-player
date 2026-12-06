@@ -306,7 +306,8 @@ int main(void) {
     REG16(0x04000202)=1;
     REG16(0x04000200)=1;
     REG16(0x04000208)=1;
-    unsigned previous=0,held=0;
+    enum { NOW_HOLD_FRAMES=120 };
+    unsigned previous=0,held=0,play_hold=0;
     draw();
     for(;;) {
         uint32_t last=vblanks;
@@ -318,12 +319,21 @@ int main(void) {
             pressed|=keys&(UP|DOWN|LEFT|RIGHT);
         pressed=(pressed&~(L|R)) | shoulder_input(keys,previous);
         previous=keys;
-        if(pressed) {
-            enum Screen before=player.screen;
-            controls(pressed);
-            if(before!=player.screen && player.screen!=TRACK_LIST) roll_shiny();
+        enum Screen before=player.screen;
+        bool album_track=before==TRACK_LIST && player.collection>=0 && visible_count>0;
+        if(pressed) controls(pressed);
+        if(!album_track || player.screen!=TRACK_LIST || keys!=A || player.current<0) {
+            play_hold=0;
+        } else if(pressed==A) {
+            play_hold=1;
+        } else if(play_hold && ++play_hold==NOW_HOLD_FRAMES) {
+            player.back=TRACK_LIST;
+            player.screen=NOW;
+            play_hold=0;
         }
-        bool refresh=pressed!=0;
+        bool changed_screen=before!=player.screen;
+        if(changed_screen && player.screen!=TRACK_LIST) roll_shiny();
+        bool refresh=pressed!=0 || changed_screen;
         if(player.seeking) {
             seek_audio();
             if(pressed || !player.seeking || vblanks%8==0) draw();
