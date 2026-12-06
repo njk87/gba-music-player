@@ -1,0 +1,32 @@
+name: Build GBA ROM
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install the ARM toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi binutils-arm-none-eabi
+
+      - name: Build Pocket Stereo
+        run: python3 tools/build.py
+
+      - name: Upload the ROM
+        uses: actions/upload-artifact@v7
+        with:
+          name: Pocket Stereo GBA
+          path: dist/Pocket Stereo.gba
+          if-no-files-found: error
