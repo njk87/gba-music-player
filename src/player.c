@@ -323,7 +323,7 @@ int main(void) {
             controls(pressed);
             if(before!=player.screen && player.screen!=TRACK_LIST) roll_shiny();
         }
-        bool refresh=pressed!=0 || (player.screen==ALBUM_LIST && vblanks%SEATED_POSE_FRAMES==0);
+        bool refresh=pressed!=0;
         if(player.seeking) {
             seek_audio();
             if(pressed || !player.seeking || vblanks%8==0) draw();
