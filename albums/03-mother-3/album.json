@@ -958,7 +958,9 @@
       "key": 1158,
       "title": "Wasteful Anthem",
       "sequence": "tracks/158-wasteful-anthem.m4seq",
-      "seconds": 107
+      "seconds": 107,
+      "portrait": "portraits/almost-mecha-lion.bin",
+      "alternate_portrait": "portraits/almost-mecha-lion-alternate.bin"
     },
     {
       "key": 1159,
