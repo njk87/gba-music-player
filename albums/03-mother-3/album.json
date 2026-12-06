@@ -1252,7 +1252,9 @@
       "key": 1205,
       "title": "Strong One",
       "sequence": "tracks/205-strong-one.m4seq",
-      "seconds": 150
+      "seconds": 150,
+      "portrait": "portraits/barrier-trio.bin",
+      "alternate_portrait": "portraits/barrier-trio-alternate.bin"
     },
     {
       "key": 1206,
