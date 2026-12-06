@@ -67,9 +67,10 @@ static void handheld(int x,int y,int palette) {
 /* Party icons follow the font in BG VRAM. Portraits use OBJ VRAM. */
 enum {
     COVER_TILE=256, ICON_TILES=9, COVER_PAL=6, OBJ_TILES=64,
-    MOTHER_POSES=1+NEEDLE_FRAMES, MOTHER_START=LUCAS*2,
+    MASKED_START=LUCAS*2*OBJ_TILES, LUCAS_OBJ_TILES=32,
+    LUCAS_START=MASKED_START+(1+MASKED_PULL_FRAMES)*OBJ_TILES,
 };
-_Static_assert((MOTHER_START+2*MOTHER_POSES)*OBJ_TILES<=1024,"Portraits fit OBJ VRAM");
+_Static_assert(LUCAS_START+(1+LUCAS_PULL_FRAMES)*LUCAS_OBJ_TILES<=1024,"Portraits fit OBJ VRAM");
 static volatile uint16_t *const bg_palette=(volatile uint16_t *)0x05000000;
 static volatile uint16_t *const objects=(volatile uint16_t *)0x07000000;
 static const Album *playing_album, *stage;
@@ -96,11 +97,15 @@ static void load_art(void) {
             unsigned bank=2*slot+variant;
             copy_art(bg_palette+16*(COVER_PAL+bank),art->icon_palette[variant],16);
             copy_art(obj_palette+16*bank,art->hero_palette[variant],16);
-            unsigned pose=slot==LUCAS ? MOTHER_START+variant*MOTHER_POSES : bank;
-            copy_art(obj_tiles+pose*OBJ_TILES*16,art->poses[variant],OBJ_TILES*16);
-            if(slot==LUCAS)
-                for(unsigned f=0;f<NEEDLE_FRAMES;f++)
-                    copy_art(obj_tiles+(pose+f+1)*OBJ_TILES*16,mother->pulls[variant][f],OBJ_TILES*16);
+            if(slot!=LUCAS)
+                copy_art(obj_tiles+bank*OBJ_TILES*16,art->poses[variant],OBJ_TILES*16);
+        }
+        if(slot==LUCAS) {
+            copy_art(obj_tiles+MASKED_START*16,art->poses[1],OBJ_TILES*16);
+            for(unsigned f=0;f<MASKED_PULL_FRAMES;f++)
+                copy_art(obj_tiles+(MASKED_START+(f+1)*OBJ_TILES)*16,mother->masked_pull[f],OBJ_TILES*16);
+            for(unsigned f=0;f<=LUCAS_PULL_FRAMES;f++)
+                copy_art(obj_tiles+(LUCAS_START+f*LUCAS_OBJ_TILES)*16,mother->lucas_poses[f],LUCAS_OBJ_TILES*16);
         }
     }
     for(int i=0;i<128;i++) objects[4*i]=0x0200;
@@ -114,26 +119,32 @@ static void portrait(int x,int y,int width,const Album *album) {
     stage_x=x*8+(width*8-64)/2;
     stage_y=y*8-8;
 }
-static unsigned needle_pose(unsigned frames) {
+static unsigned needle_pose(unsigned frames,unsigned count,unsigned hold) {
     /* First pull after five seconds, then alternate gaps of eight and seven. */
-    enum { first_pull=300, second_pull=780, cycle=900, hold=12 };
+    enum { first_pull=300, second_pull=780, cycle=900 };
     unsigned phase=frames%cycle;
     unsigned start=phase>=second_pull ? second_pull : first_pull;
     unsigned since=phase-start;
-    return since<NEEDLE_FRAMES*hold ? 1+since/hold : 0;
+    return since<count*hold ? 1+since/hold : 0;
 }
 void cover_frame(void) {
     if(!stage) { objects[0]=0x0200; return; }
     unsigned t=player.elapsed,slot=stage->slot;
     static const int8_t hover[]={0,1,0,-1};
     enum { rest_frames=120, alternate_frames=48 };
-    unsigned pose=slot*2+(t%(rest_frames+alternate_frames)>=rest_frames);
-    int y=stage_y;
-    if(slot==LUCAS) pose=MOTHER_START+player.shiny*MOTHER_POSES+needle_pose(t);
-    else y+=hover[(t/24)%4];
-    objects[1]=0xc000|(stage_x&511);
-    objects[2]=((2*slot+player.shiny)<<12)|(pose*OBJ_TILES);
-    objects[0]=y&255;
+    unsigned tile=(slot*2+(t%(rest_frames+alternate_frames)>=rest_frames))*OBJ_TILES;
+    int x=stage_x,y=stage_y;
+    unsigned shape=0;
+    if(slot!=LUCAS) y+=hover[(t/24)%4];
+    else if(player.shiny) tile=MASKED_START+needle_pose(t,MASKED_PULL_FRAMES,12)*OBJ_TILES;
+    else {
+        tile=LUCAS_START+needle_pose(t,LUCAS_PULL_FRAMES,9)*LUCAS_OBJ_TILES;
+        x+=16;
+        shape=0x8000; /* 32x64 portrait. */
+    }
+    objects[1]=0xc000|(x&511);
+    objects[2]=((2*slot+player.shiny)<<12)|tile;
+    objects[0]=shape|(y&255);
 }
 static void album_icon(int x,int y,const Album *album) {
     int icon=album->slot+(album->slot==LUCAS && player.shiny);

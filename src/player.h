@@ -18,11 +18,12 @@ typedef struct {
     uint16_t icon_palette[2][16], hero_palette[2][16];
     uint16_t icon[3*3*16], poses[2][64*16];
 } Cover;
-enum { NEEDLE_FRAMES=5 };
+enum { LUCAS_PULL_FRAMES=11, MASKED_PULL_FRAMES=5 };
 typedef struct {
     Cover base;
     uint16_t claus_icon[3*3*16];
-    uint16_t pulls[2][NEEDLE_FRAMES][64*16];
+    uint16_t masked_pull[MASKED_PULL_FRAMES][64*16];
+    uint16_t lucas_poses[1+LUCAS_PULL_FRAMES][32*16];
 } MotherCover;
 enum CoverSlot { RAYQUAZA, CHARIZARD, LUCAS };
 typedef struct {
