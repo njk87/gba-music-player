@@ -982,13 +982,17 @@
       "key": 1162,
       "title": "MROB-6720M",
       "sequence": "tracks/162-mrob-6720m.m4seq",
-      "seconds": 112
+      "seconds": 112,
+      "portrait": "portraits/lil-miss-marshmallow.bin",
+      "alternate_portrait": "portraits/lil-miss-marshmallow-alternate.bin"
     },
     {
       "key": 1163,
       "title": "GENE163-1425",
       "sequence": "tracks/163-gene163-1425.m4seq",
-      "seconds": 118
+      "seconds": 118,
+      "portrait": "portraits/mr-genetor.bin",
+      "alternate_portrait": "portraits/mr-genetor-alternate.bin"
     },
     {
       "key": 1164,
