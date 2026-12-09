@@ -33,3 +33,12 @@ __aeabi_idiv:
 __aeabi_idivmod:
     swi 0x60000
     bx lr
+
+.thumb
+.global _call_via_r1, _call_via_r7
+.thumb_func
+_call_via_r1:
+    bx r1
+.thumb_func
+_call_via_r7:
+    bx r7

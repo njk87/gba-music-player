@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include "counts.h"
 
-enum Ending { LOOP, NATURAL, TIMED, WAVE };
+enum Ending { LOOP, NATURAL, TIMED, WAVE, MODULE };
 enum Sort { SOUNDTRACK, ALPHABETICAL, RECENT };
 typedef struct {
     uint16_t columns, rows, frames, hold, idle;
@@ -30,7 +30,7 @@ typedef struct {
     uint16_t masked_pull[MASKED_PULL_FRAMES][64*16];
     uint16_t lucas_poses[1+LUCAS_PULL_FRAMES][32*16];
 } MotherCover;
-enum CoverSlot { RAYQUAZA, CHARIZARD, LUCAS };
+enum CoverSlot { RAYQUAZA, CHARIZARD, LUCAS, CUBE };
 typedef struct {
     const char *title;
     uint16_t first, count, accent, slot;

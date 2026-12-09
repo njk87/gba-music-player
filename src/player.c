@@ -1,4 +1,5 @@
 #include "player.h"
+#include "maxmod/maxmod.h"
 
 /* The build pins the native engine and sequence headers to their link addresses. */
 #define DRIVER0(address) ((void (*)(void))((address) | 1u))
@@ -15,6 +16,33 @@ static uint16_t queue[TRACK_COUNT < 2 ? 2 : TRACK_COUNT];
 static uint32_t random_state;
 static uint16_t routing_l,routing_h;
 static unsigned seek_target;
+static const void *volatile module_bank;
+enum {
+    MODULE_CHANNELS=16,
+    MODULE_CHANNEL_BYTES=MODULE_CHANNELS*(MM_SIZEOF_MODCH+MM_SIZEOF_ACTCH+MM_SIZEOF_MIXCH),
+};
+static uint32_t module_memory[(MODULE_CHANNEL_BYTES+MM_MIXLEN_16KHZ)/4];
+static uint32_t module_mix[MM_MIXLEN_16KHZ/4];
+
+static void init_native_audio(void) {
+    DRIVER0(0x082e0070)();
+    ((void (*)(unsigned))0x082e0679)(0xc00);
+}
+void audio_vblank(void) {
+    if(module_bank) mmVBlank();
+    else DRIVER0(0x082dfa10)();
+}
+static bool audio_finished(void) {
+    return module_bank ? !mmActive() : !(bgm[1]&0xffff);
+}
+static void audio_frame(void) {
+    if(module_bank) mmFrame();
+    else DRIVER0(0x082e0124)();
+}
+static void stop_audio(void) {
+    if(module_bank) mmStop();
+    else DRIVER1(0x082e0978)((void *)bgm);
+}
 
 static unsigned random_below(unsigned n) {
     uint32_t limit=UINT32_MAX-UINT32_MAX%n;
@@ -104,8 +132,32 @@ static void unmute(void) {
     }
 }
 static void restart_audio(void) {
-    DRIVER1(0x082e0978)((void *)bgm);
-    DRIVER2(0x082e0894)((void *)bgm,tracks[player.current].header);
+    const Track *track=&tracks[player.current];
+    const void *bank=track->ending==MODULE ? track->header : 0;
+    stop_audio();
+    if(bank!=module_bank) {
+        unsigned ime=REG16(0x04000208);
+        REG16(0x04000208)=0;
+        REG16(0x040000c6)=0;
+        REG16(0x040000d2)=0;
+        REG16(0x04000102)=0;
+        module_bank=bank;
+        if(bank) {
+            uint8_t *memory=(uint8_t *)module_memory;
+            mm_gba_system setup={
+                MM_MIX_16KHZ, MODULE_CHANNELS, MODULE_CHANNELS,
+                memory, memory+MODULE_CHANNELS*MM_SIZEOF_MODCH,
+                memory+MODULE_CHANNELS*(MM_SIZEOF_MODCH+MM_SIZEOF_ACTCH),
+                module_mix, memory+MODULE_CHANNEL_BYTES,
+                (mm_addr)bank
+            };
+            mmInit(&setup);
+            mp_writepos=(uintptr_t)setup.wave_memory;
+        } else init_native_audio();
+        REG16(0x04000208)=ime;
+    }
+    if(bank) mmStart(track->end_tick,MM_PLAY_ONCE);
+    else DRIVER2(0x082e0894)((void *)bgm,track->header);
     player.elapsed=0;
     player.fading=false;
 }
@@ -175,7 +227,7 @@ static void favorite(int track) {
     player.length--;
     if(!player.length) {
         unmute();
-        DRIVER1(0x082e0978)((void *)bgm);
+        stop_audio();
         player.current=-1;
         if(player.screen==NOW) open_tracks(LIKED);
     } else if(track==player.current) {
@@ -277,13 +329,22 @@ static void seek_audio(void) {
        Yield every display frame so another seek or track skip is responsive. */
     unsigned frame=vblanks;
     while(player.elapsed<seek_target && vblanks==frame) {
-        if(seek_target-player.elapsed>6) silent_frame();
-        else DRIVER0(0x082e0124)();
+        if(module_bank) {
+            /* Seeking can mix several times per VBlank. Reuse the wave
+               buffer while muted instead of writing beyond its two halves. */
+            mp_writepos=(uintptr_t)module_memory+MODULE_CHANNEL_BYTES;
+            mmFrame();
+        } else if(seek_target-player.elapsed>6) silent_frame();
+        else audio_frame();
         REG16(0x04000080)=0;
         player.elapsed++;
-        if(player.elapsed>3 && !(bgm[1]&0xffff)) break;
+        if(player.elapsed>3 && audio_finished()) break;
     }
-    if(player.elapsed>=seek_target || (player.elapsed>3 && !(bgm[1]&0xffff))) {
+    if(player.elapsed>=seek_target || (player.elapsed>3 && audio_finished())) {
+        if(module_bank) {
+            mp_writepos=(uintptr_t)module_memory+MODULE_CHANNEL_BYTES;
+            mp_mix_seg=0;
+        }
         player.seeking=false;
         if(!player.paused) {
             REG16(0x04000080)=routing_l;
@@ -298,9 +359,7 @@ int main(void) {
     display_init();
     load_likes();
     refresh_albums();
-    DRIVER0(0x082e0070)();
-    /* Allow twelve simultaneous sampled voices for the soundtrack. */
-    ((void (*)(unsigned))0x082e0679)(0xc00);
+    init_native_audio();
     *(void (**)(void))0x03007ffc=irq_entry;
     REG16(0x04000004)=8;
     REG16(0x04000202)=1;
@@ -339,7 +398,7 @@ int main(void) {
             if(pressed || !player.seeking || vblanks%8==0) draw();
             continue;
         }
-        if(!player.paused) DRIVER0(0x082e0124)();
+        if(!player.paused) audio_frame();
         if(player.current>=0 && !player.paused) {
             const Track *t=&tracks[player.current];
             player.elapsed++;
@@ -349,9 +408,9 @@ int main(void) {
                 player.fading=true;
             }
             if((t->ending==WAVE && player.elapsed>=t->frames) ||
-               (player.elapsed>3 && !(bgm[1]&0xffff))) {
+               (player.elapsed>3 && audio_finished())) {
                 advance(1);
-                ((void (*)(void *,unsigned))0x082e0329)((void *)bgm,1);
+                if(!module_bank) ((void (*)(void *,unsigned))0x082e0329)((void *)bgm,1);
                 refresh=true;
             }
             if(player.elapsed%8==0) refresh=true;

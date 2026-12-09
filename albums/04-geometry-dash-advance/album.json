@@ -1,0 +1,212 @@
+{
+  "title": "Geometry Dash Advance",
+  "cover": "cube",
+  "accent": "#8fea49",
+  "soundbank": "soundbank.bin",
+  "tracks": [
+    {
+      "key": 1527,
+      "title": "Stereo Madness",
+      "module": 27,
+      "frames": 5196
+    },
+    {
+      "key": 1500,
+      "title": "Back On Track",
+      "module": 0,
+      "frames": 5286
+    },
+    {
+      "key": 1520,
+      "title": "Polargeist",
+      "module": 20,
+      "frames": 5746
+    },
+    {
+      "key": 1509,
+      "title": "Dry Out",
+      "module": 9,
+      "frames": 4975
+    },
+    {
+      "key": 1501,
+      "title": "Base After Base",
+      "module": 1,
+      "frames": 5119
+    },
+    {
+      "key": 1503,
+      "title": "Cant Let Go",
+      "module": 3,
+      "frames": 5004
+    },
+    {
+      "key": 1518,
+      "title": "Jumper",
+      "module": 18,
+      "frames": 5257
+    },
+    {
+      "key": 1529,
+      "title": "Time Machine",
+      "module": 29,
+      "frames": 5955
+    },
+    {
+      "key": 1507,
+      "title": "Cycles",
+      "module": 7,
+      "frames": 5154
+    },
+    {
+      "key": 1533,
+      "title": "Xstep",
+      "module": 33,
+      "frames": 5332
+    },
+    {
+      "key": 1505,
+      "title": "Clutterfunk",
+      "module": 5,
+      "frames": 5953
+    },
+    {
+      "key": 1530,
+      "title": "Theory Of Everything",
+      "module": 30,
+      "frames": 5444
+    },
+    {
+      "key": 1511,
+      "title": "Electroman Adventures",
+      "module": 11,
+      "frames": 5767
+    },
+    {
+      "key": 1506,
+      "title": "Clubstep",
+      "module": 6,
+      "frames": 5261
+    },
+    {
+      "key": 1510,
+      "title": "Electrodynamix",
+      "module": 10,
+      "frames": 4962
+    },
+    {
+      "key": 1516,
+      "title": "Hexagon Force",
+      "module": 16,
+      "frames": 5657
+    },
+    {
+      "key": 1502,
+      "title": "Blast Processing",
+      "module": 2,
+      "frames": 6046
+    },
+    {
+      "key": 1531,
+      "title": "Theory Of Everything 2",
+      "module": 31,
+      "frames": 5772
+    },
+    {
+      "key": 1519,
+      "title": "Menu Loop",
+      "module": 19,
+      "frames": 1791
+    },
+    {
+      "key": 1521,
+      "title": "Stay Inside Me",
+      "module": 21,
+      "frames": 6268
+    },
+    {
+      "key": 1528,
+      "title": "Stereo Madness 2",
+      "module": 28,
+      "frames": 5129
+    },
+    {
+      "key": 1525,
+      "title": "Golden Haze",
+      "module": 25,
+      "frames": 3685
+    },
+    {
+      "key": 1504,
+      "title": "Clown Party",
+      "module": 4,
+      "frames": 9220
+    },
+    {
+      "key": 1526,
+      "title": "Select Payment Type",
+      "module": 26,
+      "frames": 6689
+    },
+    {
+      "key": 1515,
+      "title": "Ground To Space",
+      "module": 15,
+      "frames": 6212
+    },
+    {
+      "key": 1532,
+      "title": "Ultimate Destruction",
+      "module": 32,
+      "frames": 4709
+    },
+    {
+      "key": 1523,
+      "title": "Pyrophoric",
+      "module": 23,
+      "frames": 2628
+    },
+    {
+      "key": 1524,
+      "title": "Rose",
+      "module": 24,
+      "frames": 4959
+    },
+    {
+      "key": 1522,
+      "title": "Problematic",
+      "module": 22,
+      "frames": 3582
+    },
+    {
+      "key": 1508,
+      "title": "Death Moon",
+      "module": 8,
+      "frames": 9709
+    },
+    {
+      "key": 1514,
+      "title": "Final Battle",
+      "module": 14,
+      "frames": 5081
+    },
+    {
+      "key": 1513,
+      "title": "Fire Aura (Slow)",
+      "module": 13,
+      "frames": 6614
+    },
+    {
+      "key": 1517,
+      "title": "Inferno",
+      "module": 17,
+      "frames": 6623
+    },
+    {
+      "key": 1512,
+      "title": "Every End",
+      "module": 12,
+      "frames": 26662
+    }
+  ]
+}

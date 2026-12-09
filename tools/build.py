@@ -165,6 +165,18 @@ def catalog(image, folder):
         album = json.loads(path.read_text(encoding="utf-8"))
         rows = album["tracks"]
         bank = append_bank(image, path.parent / album["bank"]) if "bank" in album else None
+        module_bank = module_count = 0
+        if "soundbank" in album:
+            source = path.parent / album["soundbank"]
+            data = source.read_bytes()
+            if len(data)<12 or data[4:12]!=b"*maxmod*":
+                raise ValueError(f"{source}: invalid Maxmod soundbank")
+            samples, module_count = struct.unpack_from("<HH", data)
+            if len(data)<12+4*(samples+module_count):
+                raise ValueError(f"{source}: incomplete Maxmod soundbank")
+            align(image)
+            module_bank = BASE+len(image)
+            image.extend(data)
         if not rows:
             raise ValueError(f"{path}: empty album")
         cover, address = album.get("cover"), 0
@@ -188,11 +200,18 @@ def catalog(image, folder):
             if type(key) is not int or not 0 <= key < 2048 or key in keys:
                 raise ValueError(f"{path}: duplicate or invalid save key {key}")
             keys.add(key)
-            if sum(field in row for field in ("song", "sequence", "wav")) != 1:
-                raise ValueError(f"{path}: specify one sequence or wav file")
+            if sum(field in row for field in ("song", "sequence", "wav", "module")) != 1:
+                raise ValueError(f"{path}: specify one sequence, wav or module")
             if "wav" in row:
                 ptr, frames = append_wave(image, path.parent / row["wav"])
                 mode, ticks = "WAVE", 0
+            elif "module" in row:
+                ticks = row["module"]
+                if type(ticks) is not int or not 0 <= ticks < module_count:
+                    raise ValueError(f"{path}: missing soundbank or invalid module ID")
+                ptr, frames, mode = module_bank, row["frames"], "MODULE"
+                if type(frames) is not int or not 1 <= frames <= 215015:
+                    raise ValueError(f"{path}: invalid module length")
             else:
                 if "sequence" in row:
                     source = path.parent / row["sequence"]
@@ -241,9 +260,11 @@ def main():
     counts = catalog(image, args.albums)
     elf, binary = BUILD / "player.elf", BUILD / "player.bin"
     sources = ["boot.s", "divide.s", "player.c", "display.c", "save.c", "seek.c"]
+    maxmod = sorted((ROOT / "src/maxmod").glob("*.s"))
     subprocess.run([compiler("gcc", args.arm_bin), "-mcpu=arm7tdmi", "-mthumb", "-mthumb-interwork",
         "-ffreestanding", "-fno-builtin", "-fno-jump-tables", "-nostdlib", "-Os", "-Wall", "-Wextra", "-Werror",
-        "-Isrc", "-Ibuild", "-Tsrc/cart.ld", *["src/"+s for s in sources], "build/catalog.c",
+        "-Isrc", "-Ibuild", "-Isrc/maxmod", "-DSYS_GBA", "-DUSE_IWRAM", "-Tsrc/cart.ld",
+        *["src/"+s for s in sources], "build/catalog.c", "-x", "assembler-with-cpp", *maxmod,
         "-o", elf], cwd=ROOT, check=True)
     subprocess.run([compiler("objcopy", args.arm_bin), "-O", "binary", elf, binary], check=True)
     app = binary.read_bytes()

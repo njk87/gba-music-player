@@ -24,6 +24,13 @@ reset:
 2:  str r0, [r1], #4
     cmp r1, r2
     blo 2b
+    ldr r0, =iwram_source
+    ldr r1, =iwram_start
+    ldr r2, =iwram_end
+3:  cmp r1, r2
+    ldrlo r3, [r0], #4
+    strlo r3, [r1], #4
+    blo 3b
     ldr r0, =main
     bx r0
 
@@ -33,7 +40,7 @@ irq_entry:
     ldr r0, =0x04000202
     mov r1, #1
     strh r1, [r0]
-    ldr r4, =0x082dfa11
+    ldr r4, =audio_vblank
     mov lr, pc
     bx r4
     ldr r0, =vblanks

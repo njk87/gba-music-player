@@ -67,6 +67,7 @@ static void handheld(int x,int y,int palette) {
 /* Party icons follow the font in BG VRAM. Portraits use OBJ VRAM. */
 enum {
     COVER_TILE=256, ICON_TILES=9, COVER_PAL=6, OBJ_TILES=64,
+    CUBE_PORTRAIT_TILE=COVER_TILE+(CUBE+2)*ICON_TILES,
     MASKED_START=LUCAS*2*OBJ_TILES, LUCAS_OBJ_TILES=32,
     LUCAS_START=MASKED_START+(1+MASKED_PULL_FRAMES)*OBJ_TILES,
 };
@@ -118,16 +119,18 @@ static void load_art(void) {
         const Cover *art=album->cover;
         if(!art) continue;
         unsigned slot=album->slot;
-        unsigned tile=COVER_TILE+slot*ICON_TILES;
+        unsigned tile=COVER_TILE+(slot+(slot>LUCAS))*ICON_TILES;
         copy_art(tiles+16*tile,art->icon,16*ICON_TILES);
         const MotherCover *mother=(const MotherCover *)art;
         if(slot==LUCAS)
             copy_art(tiles+16*(tile+ICON_TILES),mother->claus_icon,16*ICON_TILES);
+        if(slot==CUBE)
+            copy_art(tiles+16*CUBE_PORTRAIT_TILE,art->poses[0],16*ICON_TILES);
         for(unsigned variant=0;variant<2;variant++) {
             unsigned bank=2*slot+variant;
             copy_art(bg_palette+16*(COVER_PAL+bank),art->icon_palette[variant],16);
             copy_art(obj_palette+16*bank,art->hero_palette[variant],16);
-            if(slot!=LUCAS)
+            if(slot<LUCAS)
                 copy_art(obj_tiles+bank*OBJ_TILES*16,art->poses[variant],OBJ_TILES*16);
         }
         if(slot==LUCAS) {
@@ -140,9 +143,16 @@ static void load_art(void) {
     }
     for(int i=0;i<128;i++) objects[4*i]=0x0200;
 }
+static void icon_tiles(int x,int y,int tile,int palette) {
+    for(int j=0;j<3;j++) for(int i=0;i<3;i++) put(x+i,y+j,tile+3*j+i,palette);
+}
 static void portrait(int x,int y,int width,const Album *album) {
     if(!album || !album->cover) {
         handheld(x+(width-10)/2,y+1,MINT);
+        return;
+    }
+    if(album->slot==CUBE) {
+        icon_tiles(x+(width-3)/2,y+3,CUBE_PORTRAIT_TILE,COVER_PAL+2*CUBE+player.shiny);
         return;
     }
     stage=album;
@@ -187,10 +197,10 @@ void cover_frame(void) {
     objects[0]=shape|(y&255);
 }
 static void album_icon(int x,int y,const Album *album) {
-    int icon=album->slot+(album->slot==LUCAS && player.shiny);
+    int icon=album->slot+(album->slot>LUCAS || (album->slot==LUCAS && player.shiny));
     int tile=COVER_TILE+icon*ICON_TILES;
     int pal=COVER_PAL+2*album->slot+player.shiny;
-    for(int j=0;j<3;j++) for(int i=0;i<3;i++) put(x+i,y+j,tile+3*j+i,pal);
+    icon_tiles(x,y,tile,pal);
 }
 static void song_text(int x,int y,int width,int pal) {
     const char *name=tracks[player.current].title;
