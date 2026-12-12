@@ -3,6 +3,7 @@
   "cover": "lucas",
   "accent": "#ffbd55",
   "bank": "instruments.m4bank",
+  "sample_offset": 29248,
   "tracks": [
     {
       "key": 1001,

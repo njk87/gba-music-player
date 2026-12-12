@@ -28,15 +28,17 @@ AUDIO_SEGMENTS = (
 
 def audio_image():
     image = bytearray()
+    gaps = []
     for offset, name in AUDIO_SEGMENTS:
         if len(image) > offset:
             raise ValueError(f"Audio segments overlap at {name}")
+        gaps.append((len(image), offset))
         image.extend(b"\xff" * (offset - len(image)))
         image.extend((ASSETS / "audio" / (name + ".bin")).read_bytes())
     # The original BGM work area holds ten sequencer channels. Give it a
     # separate 16 x 80-byte area in free IWRAM for larger scores (Mother 3 #119).
     struct.pack_into("<IH", image, 0x6b49c0+4, 0x03000800, 16)
-    return image
+    return image, gaps
 
 def manifests(folder):
     return sorted([*folder.glob("*.json"), *folder.glob("*/album.json")],
@@ -51,7 +53,50 @@ def relocate(data, offsets, origin, path):
             raise ValueError(f"{path}: pointer outside asset")
         struct.pack_into("<I", data, at, origin+target)
 
-def append_bank(image, path):
+def collect_samples(bank, offsets, origin, start, samples, path):
+    # sample_offset is relative to the M4B1 payload, after its relocation list.
+    # Keep the instrument tables together. Each PCM sample can move independently.
+    if type(start) is not int or not 0 < start < len(bank) or start % 4:
+        raise ValueError(f"{path}: invalid sample offset")
+    refs = {}
+    for at, in struct.iter_unpack("<I", offsets):
+        if at + 4 > start:
+            raise ValueError(f"{path}: relocation inside sample data")
+        target = struct.unpack_from("<I", bank, at)[0] - origin
+        if target >= start:
+            refs.setdefault(target, []).append(origin - BASE + at)
+    pos = start
+    while pos < len(bank):
+        if pos not in refs or pos + 16 > len(bank):
+            raise ValueError(f"{path}: invalid sample boundary at {pos}")
+        length, = struct.unpack_from("<I", bank, pos + 12)
+        # 16-byte wave header, PCM, four guard bytes and word alignment.
+        end = (pos + 16 + length + 4 + 3) & ~3
+        if end > len(bank):
+            raise ValueError(f"{path}: truncated sample at {pos}")
+        samples.setdefault(bytes(bank[pos:end]), []).extend(refs.pop(pos))
+        pos = end
+    if refs:
+        raise ValueError(f"{path}: pointer into the middle of a sample")
+    del bank[start:]
+
+def pack_samples(image, gaps, samples):
+    # The linked player already occupies the beginning of the first gap.
+    # Fit large samples first, then use smaller ones to fill the remaining space.
+    for data in sorted(samples, key=len, reverse=True):
+        for i, (pos, end) in enumerate(gaps):
+            if pos + len(data) <= end:
+                image[pos:pos+len(data)] = data
+                gaps[i] = (pos + len(data), end)
+                break
+        else:
+            align(image)
+            pos = len(image)
+            image.extend(data)
+        for at in samples[data]:
+            struct.pack_into("<I", image, at, BASE + pos)
+
+def append_bank(image, path, samples, sample_offset):
     raw = path.read_bytes()
     if len(raw) < 8 or raw[:4] != b"M4B1":
         raise ValueError(f"{path}: invalid instrument bank")
@@ -63,6 +108,8 @@ def append_bank(image, path):
     origin = BASE + len(image)
     bank = bytearray(raw[begin:])
     relocate(bank, raw[8:begin], origin, path)
+    if sample_offset is not None:
+        collect_samples(bank, raw[8:begin], origin, sample_offset, samples, path)
     image.extend(bank)
     return origin, len(bank)
 
@@ -159,20 +206,23 @@ def append_portrait(image, path):
 
 def catalog(image, folder):
     albums, tracks, keys = [], [], set()
+    samples = {}
     track_names, album_names = [], []
     cover_addresses = {}
     for path in manifests(folder):
         album = json.loads(path.read_text(encoding="utf-8"))
         rows = album["tracks"]
-        bank = append_bank(image, path.parent / album["bank"]) if "bank" in album else None
+        bank = None
+        if "bank" in album:
+            bank = append_bank(image, path.parent / album["bank"], samples, album.get("sample_offset"))
         module_bank = module_count = 0
         if "soundbank" in album:
             source = path.parent / album["soundbank"]
             data = source.read_bytes()
             if len(data)<12 or data[4:12]!=b"*maxmod*":
                 raise ValueError(f"{source}: invalid Maxmod soundbank")
-            samples, module_count = struct.unpack_from("<HH", data)
-            if len(data)<12+4*(samples+module_count):
+            sample_count, module_count = struct.unpack_from("<HH", data)
+            if len(data)<12+4*(sample_count+module_count):
                 raise ValueError(f"{source}: incomplete Maxmod soundbank")
             align(image)
             module_bank = BASE+len(image)
@@ -246,7 +296,7 @@ def catalog(image, folder):
             for rank, index in enumerate(sorted(range(len(names)), key=lambda i: names[i].casefold())):
                 ranks[index] = rank
             out.write(f'const uint16_t {name}[] = {{' + ','.join(map(str, ranks)) + '};\n')
-    return len(albums), len(tracks)
+    return len(albums), len(tracks), samples
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -256,8 +306,8 @@ def main():
     parser.add_argument("--output", type=Path, default=FINAL)
     args = parser.parse_args()
     BUILD.mkdir(exist_ok=True)
-    image = audio_image()
-    counts = catalog(image, args.albums)
+    image, gaps = audio_image()
+    albums, tracks, samples = catalog(image, args.albums)
     elf, binary = BUILD / "player.elf", BUILD / "player.bin"
     sources = ["boot.s", "divide.s", "player.c", "display.c", "save.c", "seek.c"]
     maxmod = sorted((ROOT / "src/maxmod").glob("*.s"))
@@ -268,7 +318,11 @@ def main():
         "-o", elf], cwd=ROOT, check=True)
     subprocess.run([compiler("objcopy", args.arm_bin), "-O", "binary", elf, binary], check=True)
     app = binary.read_bytes()
+    if len(app) > gaps[0][1]:
+        raise ValueError("Player overlaps the native mixer")
     image[:len(app)] = app
+    gaps[0] = ((len(app) + 3) & ~3, gaps[0][1])
+    pack_samples(image, gaps, samples)
     image[4:160] = (ASSETS / "gba-logo.bin").read_bytes()
     image[160:172] = b"POCKETSTEREO"
     image[172:178] = b"BPSTHB"
@@ -282,7 +336,8 @@ def main():
     temporary = final.with_suffix(".tmp")
     temporary.write_bytes(image)
     temporary.replace(final)
-    print(f"{final}\n{counts[0]} albums, {counts[1]} tracks, {len(image):,} bytes")
+    print(f"{final}\n{albums} albums, {tracks} tracks, {len(image):,} bytes, "
+          f"{(LIMIT - len(image)) / 2**20:.2f} MiB free")
 
 if __name__ == "__main__":
     try:
