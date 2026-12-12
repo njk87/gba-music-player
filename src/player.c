@@ -8,6 +8,7 @@
 static volatile uint32_t *const bgm=(volatile uint32_t *)0x03007420;
 extern void irq_entry(void);
 volatile uint32_t vblanks;
+unsigned focus_age, play_hold;
 Player player;
 uint16_t visible_tracks[TRACK_COUNT];
 uint16_t visible_albums[ALBUM_COUNT];
@@ -210,8 +211,9 @@ static void open_tracks(int collection) {
 }
 static void favorite(int track) {
     player.save_failed=!toggle_like(tracks[track].key);
-    player.notice=85;
+    player.notice=NOTICE_FRAMES;
     if(player.save_failed) return;
+    player.added=liked(tracks[track].key);
     if(player.collection==LIKED) {
         refresh_tracks();
     }
@@ -365,8 +367,7 @@ int main(void) {
     REG16(0x04000202)=1;
     REG16(0x04000200)=1;
     REG16(0x04000208)=1;
-    enum { NOW_HOLD_FRAMES=120 };
-    unsigned previous=0,held=0,play_hold=0;
+    unsigned previous=0,held=0;
     draw();
     for(;;) {
         uint32_t last=vblanks;
@@ -380,6 +381,7 @@ int main(void) {
         previous=keys;
         enum Screen before=player.screen;
         bool album_track=before==TRACK_LIST && player.collection>=0 && visible_count>0;
+        bool released_hold=play_hold && !(keys&A);
         if(pressed) controls(pressed);
         if(!album_track || player.screen!=TRACK_LIST || keys!=A || player.current<0) {
             play_hold=0;
@@ -392,7 +394,12 @@ int main(void) {
         }
         bool changed_screen=before!=player.screen;
         if(changed_screen && player.screen!=TRACK_LIST) roll_shiny();
-        bool refresh=pressed!=0 || changed_screen;
+        if(changed_screen || (pressed&(UP|DOWN|LEFT|RIGHT|L|R))) focus_age=0;
+        else focus_age++;
+        bool refresh=pressed!=0 || changed_screen || released_hold || (focus_age<12 && focus_age%2==0);
+        // Menu motion and hold feedback continue even with playback stopped.
+        if(player.screen!=NOW && vblanks%8==0 && (player.paused || player.current<0 || play_hold))
+            refresh=true;
         if(player.seeking) {
             seek_audio();
             if(pressed || !player.seeking || vblanks%8==0) draw();
@@ -415,7 +422,10 @@ int main(void) {
             }
             if(player.elapsed%8==0) refresh=true;
         }
-        if(player.notice && !--player.notice) refresh=true;
+        if(player.notice) {
+            player.notice--;
+            if(!player.notice || player.notice==NOTICE_FRAMES-8) refresh=true;
+        }
         if(refresh) draw();
     }
 }
